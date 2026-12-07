@@ -42,13 +42,13 @@ Penna supports GitHub-style Markdown and newsletter personalization:
 
 ## Subheading
 
-Here's **bold**, _italic_, ~~strikethrough~~, ~subscript~, and ^superscript^.
+Here's **bold**, _italic_, ~~strikethrough~~, ~~subscript~~, and ^superscript^.
 
 - [x] A completed task
 - [ ] A task to do
 
-| Feature | Example |
-| --- | --- |
+| Feature  | Example              |
+| -------- | -------------------- |
 | Footnote | Text with a note[^1] |
 
 [^1]: Footnotes appear at the end of the email.
@@ -66,16 +66,16 @@ Standalone links from YouTube, Vimeo, Spotify, SoundCloud, Bandcamp, GIPHY, Inst
 
 Use these variables in dashboard and API sends; values are resolved separately for each subscriber:
 
-| Variable | Meaning |
-| --- | --- |
-| `{{ subscriber.name }}` | Subscriber's full name |
+| Variable                      | Meaning                             |
+| ----------------------------- | ----------------------------------- |
+| `{{ subscriber.name }}`       | Subscriber's full name              |
 | `{{ subscriber.first_name }}` | First word of the subscriber's name |
-| `{{ subscriber.email }}` | Subscriber's email address |
-| `{{ newsletter.name }}` | Newsletter name |
-| `{{ newsletter.slug }}` | Newsletter slug |
-| `{{ email.subject }}` | Email subject |
-| `{{ email.publish_date }}` | Scheduled/published date |
-| `{{ unsubscribe_url }}` | Subscriber's unsubscribe link |
+| `{{ subscriber.email }}`      | Subscriber's email address          |
+| `{{ newsletter.name }}`       | Newsletter name                     |
+| `{{ newsletter.slug }}`       | Newsletter slug                     |
+| `{{ email.subject }}`         | Email subject                       |
+| `{{ email.publish_date }}`    | Scheduled/published date            |
+| `{{ unsubscribe_url }}`       | Subscriber's unsubscribe link       |
 
 Filters include `default`, `upper`, `lower`, `capfirst`, and `urlencode`:
 
@@ -158,6 +158,19 @@ Penna automatically deduplicates if someone is in multiple segments.
 - Cancel before send time
 - Automated delivery
 
+### Public Email Archive
+
+If the newsletter is set to **Public**, posts that have been sent are available on the public email archive. The archive appears on the newsletter page, and each sent post has an individual page.
+
+Posts scheduled for a future date are not shown on the public page or in the archive until they are sent.
+
+Public archive URLs use the newsletter slug and post ID:
+
+- Newsletter archive: `https://penna.dev/{newsletter-slug}`
+- Individual post: `https://penna.dev/{newsletter-slug}/{post-id}`
+
+Private newsletters do not expose a public archive. Editing a sent post updates its web archive entry, but it does not resend or modify the inbox copy that was already delivered.
+
 ### Step 7: Monitor Results
 
 After sending:
@@ -211,12 +224,12 @@ console.log(result);
 
 ### Request Parameters
 
-| Field             | Type     | Required | Description                               |
-| ----------------- | -------- | -------- | ----------------------------------------- |
-| `subject`         | string   | Yes      | Email subject line                        |
+| Field             | Type     | Required | Description                                                                    |
+| ----------------- | -------- | -------- | ------------------------------------------------------------------------------ |
+| `subject`         | string   | Yes      | Email subject line                                                             |
 | `content`         | string   | Yes      | Newsletter body (GitHub-style Markdown and per-subscriber templates supported) |
-| `recipientEmails` | string[] | No\*     | Specific email addresses                  |
-| `segmentIds`      | string[] | No\*     | Segment IDs to send to                    |
+| `recipientEmails` | string[] | No\*     | Specific email addresses                                                       |
+| `segmentIds`      | string[] | No\*     | Segment IDs to send to                                                         |
 
 \* At least one of `recipientEmails` or `segmentIds` required
 
@@ -667,78 +680,5 @@ async function sendNewsletter(data, maxRetries = 3) {
 
       return result;
     } catch (error) {
-      if (i === maxRetries - 1) throw error;
-      console.log(`Attempt ${i + 1} failed, retrying...`);
-    }
-  }
-}
+      if
 ```
-
-### Python with Error Handling
-
-```python
-import requests
-import time
-
-def send_newsletter(data, max_retries=3):
-    url = "https://api.penna.dev/api/v1/external/newsletters/send"
-    headers = {
-        "Content-Type": "application/json",
-        "x-penna-public-key": os.getenv("PENNA_PUBLIC_KEY"),
-        "x-penna-private-key": os.getenv("PENNA_PRIVATE_KEY"),
-    }
-
-    for attempt in range(max_retries):
-        try:
-            response = requests.post(url, json=data, headers=headers)
-
-            if response.status_code == 429:
-                wait_time = 2 ** attempt
-                print(f"Rate limited, waiting {wait_time}s...")
-                time.sleep(wait_time)
-                continue
-
-            response.raise_for_status()
-            return response.json()
-
-        except requests.exceptions.RequestException as e:
-            if attempt == max_retries - 1:
-                raise
-            print(f"Attempt {attempt + 1} failed: {e}")
-            time.sleep(1)
-```
-
-### Scheduled Sending (Node.js)
-
-```javascript
-import cron from "node-cron";
-
-// Send newsletter every Tuesday at 10 AM
-cron.schedule("0 10 * * 2", async () => {
-  console.log("Sending weekly newsletter...");
-
-  try {
-    await sendNewsletter({
-      subject: "This week's highlights",
-      content: generateWeeklyContent(),
-      segmentIds: [],
-    });
-
-    console.log("Newsletter sent successfully!");
-  } catch (error) {
-    console.error("Failed to send newsletter:", error);
-    // Alert admin
-  }
-});
-```
-
-## Resources
-
-- [API Reference](/docs/integrations/send-newsletter)
-- [Managing Subscribers](/docs/guides/managing-subscribers)
-- [Writing Effective Newsletters](/docs/best-practices/writing-effective-newsletters)
-- [Email Deliverability](/docs/best-practices/email-deliverability)
-
----
-
-**Tip:** Start simple: compose, preview, test, then send. As you grow, add automation, segmentation, and optimization. The key is consistency and delivering value with every send.

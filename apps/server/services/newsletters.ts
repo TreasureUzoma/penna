@@ -303,6 +303,7 @@ export const updateNewsletter = async (
       const [updatedNewsletter] = await db
         .update(newsletters)
         .set({
+          ...updateValues,
           config: mergedConfig,
           updatedAt: new Date(),
         })

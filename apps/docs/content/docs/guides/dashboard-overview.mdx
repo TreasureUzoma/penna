@@ -145,6 +145,17 @@ Speed up your workflow with shortcuts:
 4. **Keep API keys secure** - Store private key in environment variables
 5. **Enable 2FA** - Secure your account in Security settings
 
+## Public Newsletters and Email Archives
+
+A newsletter can be **Public** or **Private** in **Settings** → **General**:
+
+- **Public** — publishes a public newsletter page and email archive at `https://penna.dev/{newsletter-slug}`. Anyone can view the newsletter page, browse published posts, and subscribe through the public form.
+- **Private** — removes the newsletter's public page and email archive from public access.
+
+When you publish a newsletter, its sent post is added to the email archive. Posts scheduled for a future date do not appear in the public page or archive until they are sent. Individual published posts are available at `https://penna.dev/{newsletter-slug}/{post-id}`. Editing a published post updates the archived web version, but it does not resend or rewrite emails that were already delivered.
+
+You can switch the visibility setting at any time. Making a newsletter Private removes its public page and archive from public access; making it Public restores access for published posts.
+
 ## Need Help?
 
 - Check our [Best Practices](/docs/best-practices) guides

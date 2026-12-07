@@ -14,18 +14,21 @@ export async function recordPublicPageView(
   postId?: string,
 ) {
   try {
-    await fetch(`${API_BASE}/api/v1/public/newsletters/${encodeURIComponent(slug)}/view`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "user-agent": requestHeaders.get("user-agent") ?? "",
-        ...(requestHeaders.get("x-forwarded-for")
-          ? { "x-forwarded-for": requestHeaders.get("x-forwarded-for")! }
-          : {}),
+    await fetch(
+      `${API_BASE}/api/v1/public/newsletters/${encodeURIComponent(slug)}/view`,
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "user-agent": requestHeaders.get("user-agent") ?? "",
+          ...(requestHeaders.get("x-forwarded-for")
+            ? { "x-forwarded-for": requestHeaders.get("x-forwarded-for")! }
+            : {}),
+        },
+        body: JSON.stringify({ ...(postId ? { postId } : {}) }),
+        cache: "no-store",
       },
-      body: JSON.stringify({ ...(postId ? { postId } : {}) }),
-      cache: "no-store",
-    });
+    );
   } catch {
     // Public rendering must not fail just because analytics is unavailable.
   }
@@ -88,16 +91,16 @@ async function getJsonFresh<T>(path: string): Promise<T | null> {
 }
 
 export const getPublicNewsletter = (slug: string) =>
-  getJson<PublicNewsletter>(
-    `/api/v1/public/newsletters/${encodeURIComponent(slug)}`
+  getJsonFresh<PublicNewsletter>(
+    `/api/v1/public/newsletters/${encodeURIComponent(slug)}`,
   );
 
 export const getPublicPosts = (slug: string, page = 1) =>
   getJsonFresh<PublicPost[]>(
-    `/api/v1/public/newsletters/${encodeURIComponent(slug)}/posts?page=${page}`
+    `/api/v1/public/newsletters/${encodeURIComponent(slug)}/posts?page=${page}`,
   );
 
 export const getPublicPost = (slug: string, postId: string) =>
   getJsonFresh<PublicPostDetail>(
-    `/api/v1/public/newsletters/${encodeURIComponent(slug)}/posts/${encodeURIComponent(postId)}`
+    `/api/v1/public/newsletters/${encodeURIComponent(slug)}/posts/${encodeURIComponent(postId)}`,
   );
