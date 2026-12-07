@@ -4,6 +4,15 @@ import { RESERVED_SLUGS_SET } from "./reserved-slugs";
 // Re-export for backward compatibility
 export { RESERVED_SLUGS, RESERVED_SLUGS_SET } from "./reserved-slugs";
 
+export const stripEmoji = (value: string) =>
+  value
+    .replace(
+      /\p{Emoji_Presentation}|\p{Extended_Pictographic}|\p{Regional_Indicator}|[\uFE0E\uFE0F\u200D\u20E3]/gu,
+      "",
+    )
+    .replace(/\s+/g, " ")
+    .trim();
+
 export const loginSchema = z.object({
   email: z
     .string({ required_error: "Email is required" })
@@ -45,8 +54,13 @@ export const createAccountSchema = z.object({
     .max(50, "Password must be less than 50 characters"),
   name: z
     .string({ required_error: "Full name is required" })
-    .min(2, "Full name must be at least 2 characters")
-    .max(30, "Full name must be 30 characters or less"),
+    .transform(stripEmoji)
+    .pipe(
+      z
+        .string()
+        .min(2, "Full name must be at least 2 characters")
+        .max(30, "Full name must be 30 characters or less"),
+    ),
   turnstileToken: z
     .string({ required_error: "Turnstile token is required" })
     .min(1, "Turnstile token is required")
@@ -394,8 +408,15 @@ export type UnsubscribeRequest = z.infer<
 export const createNewsletterSubscriberSchema = z.object({
   name: z
     .string()
-    .min(2, "Enter a valid name")
-    .max(40, "Name must be 40 characters or less")
+    .transform(stripEmoji)
+    .pipe(
+      z
+        .string()
+        .max(40, "Name must be 40 characters or less")
+        .refine((value) => value.length === 0 || value.length >= 2, {
+          message: "Enter a valid name",
+        }),
+    )
     .optional()
     .or(z.literal("")),
   email: z
@@ -439,8 +460,13 @@ export const updateProfileSchema = z
       .string({
         invalid_type_error: "Name must be a string.",
       })
-      .min(1, { message: "Name cannot be empty." })
-      .max(50, { message: "Name must be 50 characters or less." })
+      .transform(stripEmoji)
+      .pipe(
+        z
+          .string()
+          .min(1, { message: "Name cannot be empty." })
+          .max(50, { message: "Name must be 50 characters or less." }),
+      )
       .optional(),
 
     avatarUrl: z

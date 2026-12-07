@@ -18,7 +18,7 @@ import { db } from "@workspace/db";
 import { passwordResets, refreshTokens, users } from "@workspace/db/schema";
 import { and, desc, eq, gt, lt, ne } from "drizzle-orm";
 import { sendForgottenPasswordEmail, sendWelcomeEmail } from "./mail/internal";
-import { type ChangePasswordData } from "@workspace/validations";
+import { type ChangePasswordData, stripEmoji } from "@workspace/validations";
 import { createTeam } from "./teams";
 import crypto from "crypto";
 import { validateTurnstile } from "@/lib/cloudfare-turnstile";
@@ -129,10 +129,7 @@ const getGithubUserInfo = async (code: string) => {
   };
 };
 
-export const createOauthUser = async (
-  method: OauthType,
-  code?: string
-) => {
+export const createOauthUser = async (method: OauthType, code?: string) => {
   if (!code) {
     return {
       message: `Missing ${method} authorization code`,
@@ -187,7 +184,7 @@ export const createOauthUser = async (
     return await upsertUser({
       providerId: userInfo.id,
       email: userInfo.email,
-      name: userInfo.name,
+      name: stripEmoji(userInfo.name),
       authMethod: "github",
       avatarUrl: userInfo.avatarUrl || null,
     });
@@ -246,7 +243,7 @@ const upsertUser = async (user: {
 
   return {
     message: "OAuth user created or fetched successfully",
-    data: { id: currentUserId, email: user.email, name: user.name },
+    data: { id: currentUserId, email: user.email, name: stripEmoji(user.name) },
     success: true,
   };
 };
@@ -353,7 +350,7 @@ export const signup = async (payload: Signup) => {
   const [newUser] = await db
     .insert(users)
     .values({
-      name,
+      name: stripEmoji(name),
       email,
       password: hashedPassword,
     })

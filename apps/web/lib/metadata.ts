@@ -35,10 +35,7 @@ const siteConfig = {
 
 export const defaultMetadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  title: {
-    default: `${siteConfig.name} - Newsletter platform that gets out of your way`,
-    template: `%s | ${siteConfig.name}`,
-  },
+  title: `${siteConfig.name} - Newsletter platform that gets out of your way`,
   description: siteConfig.description,
   keywords: siteConfig.keywords,
   authors: siteConfig.authors,

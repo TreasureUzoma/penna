@@ -22,8 +22,13 @@ export default function NewsletterOverviewPage() {
 
   const { data: newsletter, isLoading: isNewsletterLoading } =
     useNewsletter(slug);
-  const { data: analytics, isLoading: isAnalyticsLoading } =
-    useNewsletterAnalytics(newsletter?.id ?? "", timeframe);
+  const {
+    data: analytics,
+    isLoading: isAnalyticsLoading,
+    isFetching: isAnalyticsFetching,
+  } = useNewsletterAnalytics(newsletter?.id ?? "", timeframe);
+
+  const isLoadingAnalytics = isAnalyticsLoading || isAnalyticsFetching;
 
   if (isNewsletterLoading) {
     return (
@@ -51,7 +56,7 @@ export default function NewsletterOverviewPage() {
         A snapshot of your newsletter's health and activity.
       </p>
 
-      {isAnalyticsLoading ? (
+      {isLoadingAnalytics ? (
         <KPICardsSkeleton />
       ) : (
         <KPICards stats={analytics?.stats} />
@@ -59,7 +64,7 @@ export default function NewsletterOverviewPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          {isAnalyticsLoading ? (
+          {isLoadingAnalytics ? (
             <GrowthChartSkeleton />
           ) : (
             <GrowthChart
@@ -70,7 +75,7 @@ export default function NewsletterOverviewPage() {
           )}
         </div>
         <div>
-          {isAnalyticsLoading ? (
+          {isLoadingAnalytics ? (
             <ActivityFeedSkeleton />
           ) : (
             <ActivityFeed activities={analytics?.activity} />
@@ -79,12 +84,12 @@ export default function NewsletterOverviewPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {isAnalyticsLoading ? (
+        {isLoadingAnalytics ? (
           <LatestPostSkeleton />
         ) : (
           <LatestPost post={analytics?.lastPost} />
         )}
-        {isAnalyticsLoading ? (
+        {isLoadingAnalytics ? (
           <NewsletterCTASkeleton />
         ) : (
           <NewsletterCTA newsletter={newsletter} stats={analytics?.stats} />
