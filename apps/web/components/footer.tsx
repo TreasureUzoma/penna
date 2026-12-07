@@ -9,7 +9,11 @@ const footerSections = [
       { name: "Overview", url: "/" },
       { name: "Pricing", url: "/#pricing" },
       { name: "Docs", url: "/docs", external: true },
-      { name: "AI integrations", url: "/docs/integrations/mcp", external: true },
+      {
+        name: "AI integrations",
+        url: "/docs/integrations/mcp",
+        external: true,
+      },
     ],
   },
   {
@@ -23,8 +27,11 @@ const footerSections = [
     ],
   },
   {
-    title: "Developers",
-    links: [{ name: "GitHub", url: meta.socials.github }],
+    title: "Socials",
+    links: [
+      { name: "GitHub", url: meta.socials.github, external: true },
+      { name: "X", url: meta.socials.x, external: true },
+    ],
   },
 ];
 
