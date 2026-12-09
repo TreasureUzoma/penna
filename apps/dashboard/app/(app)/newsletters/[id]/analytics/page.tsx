@@ -42,9 +42,18 @@ export default function NewsletterAnalyticsPage() {
 
   const { data: newsletter, isLoading: isNewsletterLoading } =
     useNewsletter(slug);
-  const { data: analytics, isLoading: isAnalyticsLoading } =
-    useNewsletterAnalytics(newsletter?.id ?? "", timeframe);
+  const {
+    data: analytics,
+    isLoading: isAnalyticsLoading,
+    isFetching: isAnalyticsFetching,
+    isPlaceholderData,
+  } = useNewsletterAnalytics(newsletter?.id ?? "", timeframe);
   const { data: emails, isLoading: isEmailsLoading } = useEmails(slug);
+
+  // Only show skeleton on initial load (no data yet)
+  const showSkeleton = isAnalyticsLoading && !isPlaceholderData;
+  // Show spinner when refetching with existing data
+  const isRefetching = isAnalyticsFetching && !isAnalyticsLoading;
 
   if (isNewsletterLoading) {
     return (
@@ -95,44 +104,75 @@ export default function NewsletterAnalyticsPage() {
 
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">Public page views</h2>
-        {isAnalyticsLoading ? (
+        {showSkeleton ? (
           <Card>
-            <CardHeader><div className="h-5 w-36 animate-pulse rounded bg-muted" /></CardHeader>
-            <CardContent><div className="h-[230px] w-full animate-pulse rounded-md bg-muted/60" /></CardContent>
+            <CardHeader>
+              <div className="h-5 w-36 animate-pulse rounded bg-muted" />
+            </CardHeader>
+            <CardContent>
+              <div className="h-[230px] w-full animate-pulse rounded-md bg-muted/60" />
+            </CardContent>
           </Card>
         ) : analytics?.publicViews?.byDay ? (
           <PublicViewsChart data={analytics.publicViews.byDay} />
         ) : null}
         <div className="grid gap-4 md:grid-cols-2">
-          {isAnalyticsLoading ? (
+          {showSkeleton ? (
             [...Array(2)].map((_, cardIndex) => (
               <Card key={cardIndex}>
-                <CardHeader><div className="h-4 w-40 animate-pulse rounded bg-muted" /></CardHeader>
+                <CardHeader>
+                  <div className="h-4 w-40 animate-pulse rounded bg-muted" />
+                </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="h-7 w-24 animate-pulse rounded bg-muted/70" />
-                  {cardIndex === 1 && [...Array(3)].map((__, rowIndex) => (
-                    <div key={rowIndex} className="h-4 w-full animate-pulse rounded bg-muted/50" />
-                  ))}
+                  {cardIndex === 1 &&
+                    [...Array(3)].map((__, rowIndex) => (
+                      <div
+                        key={rowIndex}
+                        className="h-4 w-full animate-pulse rounded bg-muted/50"
+                      />
+                    ))}
                 </CardContent>
               </Card>
             ))
           ) : (
             <>
               <Card>
-                <CardHeader><CardTitle className="text-sm font-medium text-muted-foreground">Views in selected period</CardTitle></CardHeader>
-                <CardContent><p className="text-2xl font-semibold">{numeral(analytics?.publicViews?.total ?? 0).format("0,0")}</p></CardContent>
+                <CardHeader>
+                  <CardTitle className="text-sm font-medium text-muted-foreground">
+                    Views in selected period
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-2xl font-semibold">
+                    {numeral(analytics?.publicViews?.total ?? 0).format("0,0")}
+                  </p>
+                </CardContent>
               </Card>
               <Card>
-                <CardHeader><CardTitle className="text-sm font-medium text-muted-foreground">Most viewed public posts</CardTitle></CardHeader>
+                <CardHeader>
+                  <CardTitle className="text-sm font-medium text-muted-foreground">
+                    Most viewed public posts
+                  </CardTitle>
+                </CardHeader>
                 <CardContent className="space-y-3">
                   {(analytics?.publicViews?.popularPosts ?? []).length === 0 ? (
-                    <p className="text-sm text-muted-foreground">No public post views in this period yet.</p>
-                  ) : analytics!.publicViews.popularPosts.map((post) => (
-                    <div key={post.postId} className="flex justify-between gap-4 text-sm">
-                      <span className="truncate">{post.subject}</span>
-                      <span className="tabular-nums text-muted-foreground">{numeral(post.views).format("0,0")}</span>
-                    </div>
-                  ))}
+                    <p className="text-sm text-muted-foreground">
+                      No public post views in this period yet.
+                    </p>
+                  ) : (
+                    analytics!.publicViews.popularPosts.map((post) => (
+                      <div
+                        key={post.postId}
+                        className="flex justify-between gap-4 text-sm"
+                      >
+                        <span className="truncate">{post.subject}</span>
+                        <span className="tabular-nums text-muted-foreground">
+                          {numeral(post.views).format("0,0")}
+                        </span>
+                      </div>
+                    ))
+                  )}
                 </CardContent>
               </Card>
             </>
@@ -144,28 +184,61 @@ export default function NewsletterAnalyticsPage() {
         <h2 className="text-lg font-semibold">Sent campaigns</h2>
         <Card>
           <CardContent className="pt-6">
-            {isAnalyticsLoading ? (
+            {showSkeleton ? (
               <div className="space-y-4">
                 {[...Array(4)].map((_, index) => (
-                  <div key={index} className="grid gap-3 border-b pb-4 last:border-0 md:grid-cols-[minmax(0,1fr)_repeat(3,auto)] md:items-center md:gap-6">
-                    <div className="space-y-2"><div className="h-4 w-48 max-w-full animate-pulse rounded bg-muted" /><div className="h-3 w-24 animate-pulse rounded bg-muted/60" /></div>
-                    {[...Array(3)].map((__, metricIndex) => <div key={metricIndex} className="h-4 w-24 animate-pulse rounded bg-muted/60" />)}
+                  <div
+                    key={index}
+                    className="grid gap-3 border-b pb-4 last:border-0 md:grid-cols-[minmax(0,1fr)_repeat(3,auto)] md:items-center md:gap-6"
+                  >
+                    <div className="space-y-2">
+                      <div className="h-4 w-48 max-w-full animate-pulse rounded bg-muted" />
+                      <div className="h-3 w-24 animate-pulse rounded bg-muted/60" />
+                    </div>
+                    {[...Array(3)].map((__, metricIndex) => (
+                      <div
+                        key={metricIndex}
+                        className="h-4 w-24 animate-pulse rounded bg-muted/60"
+                      />
+                    ))}
                   </div>
                 ))}
               </div>
             ) : (analytics?.campaignPerformance ?? []).length === 0 ? (
-              <p className="text-sm text-muted-foreground">No campaigns were sent in this period.</p>
+              <p className="text-sm text-muted-foreground">
+                No campaigns were sent in this period.
+              </p>
             ) : (
               <div className="space-y-4">
                 {analytics!.campaignPerformance.map((campaign) => (
-                  <div key={campaign.id} className="grid gap-2 border-b pb-4 last:border-0 last:pb-0 md:grid-cols-[minmax(0,1fr)_repeat(3,auto)] md:items-center md:gap-6">
+                  <div
+                    key={campaign.id}
+                    className="grid gap-2 border-b pb-4 last:border-0 last:pb-0 md:grid-cols-[minmax(0,1fr)_repeat(3,auto)] md:items-center md:gap-6"
+                  >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{campaign.subject}</p>
-                      <p className="text-xs text-muted-foreground">{new Date(campaign.sentAt).toLocaleDateString()}</p>
+                      <p className="truncate text-sm font-medium">
+                        {campaign.subject}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {new Date(campaign.sentAt).toLocaleDateString()}
+                      </p>
                     </div>
-                    <p className="text-sm"><span className="text-muted-foreground">Recipients </span>{numeral(campaign.recipients).format("0,0")}</p>
-                    <p className="text-sm"><span className="text-muted-foreground">Opens </span>{campaign.openRate === null ? "Not collected" : `${campaign.openRate}%`}</p>
-                    <p className="text-sm"><span className="text-muted-foreground">Clicks </span>{campaign.clickRate === null ? "Not collected" : `${campaign.clickRate}%`}</p>
+                    <p className="text-sm">
+                      <span className="text-muted-foreground">Recipients </span>
+                      {numeral(campaign.recipients).format("0,0")}
+                    </p>
+                    <p className="text-sm">
+                      <span className="text-muted-foreground">Opens </span>
+                      {campaign.openRate === null
+                        ? "Not collected"
+                        : `${campaign.openRate}%`}
+                    </p>
+                    <p className="text-sm">
+                      <span className="text-muted-foreground">Clicks </span>
+                      {campaign.clickRate === null
+                        ? "Not collected"
+                        : `${campaign.clickRate}%`}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -183,7 +256,7 @@ export default function NewsletterAnalyticsPage() {
       )}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {isAnalyticsLoading
+        {showSkeleton
           ? [...Array(4)].map((_, i) => (
               <Card key={i}>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -217,18 +290,19 @@ export default function NewsletterAnalyticsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          {isAnalyticsLoading ? (
+          {showSkeleton ? (
             <GrowthChartSkeleton />
           ) : (
             <GrowthChart
               data={analytics?.chartData}
               timeframe={timeframe}
               onTimeframeChange={setTimeframe}
+              isRefetching={isAnalyticsFetching}
             />
           )}
         </div>
         <div>
-          {isAnalyticsLoading ? (
+          {showSkeleton ? (
             <ActivityFeedSkeleton />
           ) : (
             <ActivityFeed activities={analytics?.activity} />

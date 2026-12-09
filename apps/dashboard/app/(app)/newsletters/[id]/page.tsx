@@ -26,9 +26,13 @@ export default function NewsletterOverviewPage() {
     data: analytics,
     isLoading: isAnalyticsLoading,
     isFetching: isAnalyticsFetching,
+    isPlaceholderData,
   } = useNewsletterAnalytics(newsletter?.id ?? "", timeframe);
 
-  const isLoadingAnalytics = isAnalyticsLoading || isAnalyticsFetching;
+  // Only show skeleton on initial load (no data yet)
+  const showSkeleton = isAnalyticsLoading && !isPlaceholderData;
+  // Show spinner when refetching with existing data
+  const isRefetching = isAnalyticsFetching && !isAnalyticsLoading;
 
   if (isNewsletterLoading) {
     return (
@@ -56,7 +60,7 @@ export default function NewsletterOverviewPage() {
         A snapshot of your newsletter's health and activity.
       </p>
 
-      {isLoadingAnalytics ? (
+      {showSkeleton ? (
         <KPICardsSkeleton />
       ) : (
         <KPICards stats={analytics?.stats} />
@@ -64,18 +68,19 @@ export default function NewsletterOverviewPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          {isLoadingAnalytics ? (
+          {showSkeleton ? (
             <GrowthChartSkeleton />
           ) : (
             <GrowthChart
               data={analytics?.chartData}
               timeframe={timeframe}
               onTimeframeChange={setTimeframe}
+              isRefetching={isAnalyticsFetching}
             />
           )}
         </div>
         <div>
-          {isLoadingAnalytics ? (
+          {showSkeleton ? (
             <ActivityFeedSkeleton />
           ) : (
             <ActivityFeed activities={analytics?.activity} />
@@ -84,12 +89,12 @@ export default function NewsletterOverviewPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {isLoadingAnalytics ? (
+        {showSkeleton ? (
           <LatestPostSkeleton />
         ) : (
           <LatestPost post={analytics?.lastPost} />
         )}
-        {isLoadingAnalytics ? (
+        {showSkeleton ? (
           <NewsletterCTASkeleton />
         ) : (
           <NewsletterCTA newsletter={newsletter} stats={analytics?.stats} />

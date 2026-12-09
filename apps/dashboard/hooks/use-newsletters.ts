@@ -149,7 +149,11 @@ export interface NewsletterAnalytics {
   publicViews: {
     total: number;
     byDay: Array<{ date: string; views: number }>;
-    popularPosts: Array<{ postId: string | null; subject: string; views: number }>;
+    popularPosts: Array<{
+      postId: string | null;
+      subject: string;
+      views: number;
+    }>;
   };
   campaignPerformance: Array<{
     id: string;
@@ -173,5 +177,7 @@ export function useNewsletterAnalytics(id: string, days: number = 30) {
       return res.data.data;
     },
     enabled: !!id,
+    placeholderData: (previousData) => previousData, // Keep previous data while loading new
+    staleTime: 30000, // Consider data fresh for 30 seconds
   });
 }

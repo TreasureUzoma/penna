@@ -14,6 +14,7 @@ import {
   ChartTooltipContent,
 } from "@workspace/ui/components/chart";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { Loader2 } from "lucide-react";
 
 interface GrowthChartProps {
   data?: Array<{
@@ -22,6 +23,7 @@ interface GrowthChartProps {
   }>;
   timeframe: number;
   onTimeframeChange: (timeframe: number) => void;
+  isRefetching?: boolean;
 }
 
 const chartConfig = {
@@ -35,6 +37,7 @@ export function GrowthChart({
   data,
   timeframe,
   onTimeframeChange,
+  isRefetching = false,
 }: GrowthChartProps) {
   const chartData =
     data?.map((d) => ({
@@ -46,7 +49,12 @@ export function GrowthChart({
     })) || [];
 
   return (
-    <Card>
+    <Card className="relative">
+      {isRefetching && (
+        <div className="absolute top-4 right-4 z-10">
+          <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+        </div>
+      )}
       <CardHeader className="flex flex-row items-center justify-between pb-4">
         <CardTitle className="text-lg font-semibold">
           Subscriber Growth
@@ -68,7 +76,9 @@ export function GrowthChart({
           </TabsList>
         </Tabs>
       </CardHeader>
-      <CardContent>
+      <CardContent
+        className={isRefetching ? "opacity-50 transition-opacity" : ""}
+      >
         <div className="h-[250px] w-full mt-4">
           {chartData.length > 0 ? (
             <ChartContainer config={chartConfig} className="h-full w-full">
