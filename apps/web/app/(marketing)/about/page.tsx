@@ -5,14 +5,14 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Penna is a full newsletter platform built for developers. Write in markdown, manage subscribers, track analytics, and send from your own domain. Completely open-source and self-hostable.",
+    "Penna is a full newsletter platform built for developers and creators. Write in markdown, manage subscribers, track analytics, and send from your own domain. Completely open-source and self-hostable.",
   alternates: {
     canonical: "/about",
   },
   openGraph: {
     title: "About Penna",
     description:
-      "A newsletter platform built for developers. Open-source, API-first, and designed to stay out of your way.",
+      "A newsletter platform built for developers and creators. Open-source, API-first, and designed to stay out of your way.",
   },
 };
 
@@ -24,10 +24,10 @@ export default function AboutPage() {
 
         <div className="space-y-4 text-muted-foreground leading-relaxed">
           <p>
-            {meta.name} is a full newsletter platform built for developers:
-            write in markdown, manage subscribers and segments, track real
-            analytics, and send from your own verified domain — all from one
-            clean dashboard. Automate any of it with a real API or our{" "}
+            {meta.name} is a full newsletter platform built for developers and
+            creators: write in markdown, manage subscribers and segments, track
+            real analytics, and send from your own verified domain — all from
+            one clean dashboard. Automate any of it with a real API or our{" "}
             <Link
               href="/docs/integrations/mcp"
               prefetch={false}

@@ -31,7 +31,7 @@ export const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Penna – Simplest newsletter tool you'd ever use.",
   description:
-    "Penna makes newsletters effortless for developers. Write, send, and grow your audience with a minimal workflow.",
+    "Penna makes newsletters effortless for developers and creators. Write, send, and grow your audience with a minimal workflow.",
 };
 
 export default function RootLayout({
