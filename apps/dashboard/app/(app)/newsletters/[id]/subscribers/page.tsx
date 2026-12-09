@@ -92,7 +92,15 @@ export default function NewsletterSubscribersPage() {
   const isSubscriberModalOpen = isOpen && type === "new-subscriber";
 
   const [page, setPage] = useState(1);
-  const { data, isLoading } = useSubscribers(newsletterId, page);
+  const [statusFilter, setStatusFilter] = useState<
+    "subscribed" | "pending" | "unsubscribed" | "bounced" | undefined
+  >(undefined);
+  const { data, isLoading } = useSubscribers(
+    newsletterId,
+    page,
+    10,
+    statusFilter,
+  );
   const { mutate: createSubscriber, isPending: isCreating } =
     useCreateSubscriber(newsletterId);
   const { mutate: deleteSubscriber, isPending: isDeleting } =
@@ -413,6 +421,33 @@ another@example.com,Jane Smith`}
           </CardDescription>
         </CardHeader>
         <CardContent>
+          <div className="flex gap-1 mb-4 border-b">
+            {(
+              [
+                { label: "All", value: undefined },
+                { label: "Subscribed", value: "subscribed" },
+                { label: "Pending", value: "pending" },
+                { label: "Unsubscribed", value: "unsubscribed" },
+                { label: "Bounced", value: "bounced" },
+              ] as const
+            ).map(({ label, value }) => (
+              <button
+                key={label}
+                onClick={() => {
+                  setStatusFilter(value);
+                  setPage(1);
+                }}
+                className={cn(
+                  "px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors",
+                  statusFilter === value
+                    ? "border-foreground text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           {subscribers && subscribers.length > 0 ? (
             <div className="space-y-4">
               <Table>
@@ -525,17 +560,22 @@ another@example.com,Jane Smith`}
           ) : (
             <div className="flex flex-col items-center justify-center py-8 text-center">
               <p className="text-muted-foreground mb-4">
-                No subscribers found.
+                {statusFilter
+                  ? `No ${statusFilter} subscribers found.`
+                  : "No subscribers found."}
               </p>
-              <Button
-                variant="outline"
-                onClick={() => openModal("new-subscriber")}
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                Add your first subscriber
-              </Button>
+              {!statusFilter && (
+                <Button
+                  variant="outline"
+                  onClick={() => openModal("new-subscriber")}
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add your first subscriber
+                </Button>
+              )}
             </div>
           )}
+          {/* end status filter wrapper */}
         </CardContent>
       </Card>
     </div>

@@ -1,0 +1,1 @@
+ALTER TABLE "emails" ADD COLUMN "segment_ids" jsonb DEFAULT 'null'::jsonb;

@@ -23,11 +23,11 @@ This endpoint uses both the Public Key and Private Key for authentication.
 
 ## Body
 
-| Field             | Type       | Required | Description                                                                                                                                                              |
-| ----------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `subject`         | `string`   | Yes      | The email subject line.                                                                                                                                                  |
-| `content`         | `string`   | Yes      | The newsletter body. Supports GitHub-style Markdown, footnotes, task lists, code fences, sub/superscript, and supported standalone media links. Template variables are rendered for each recipient.                                   |
-| `recipientEmails` | `string[]` | No\*     | Email addresses to send to. **Must belong to actual subscribers of this newsletter** — see [Recipient scoping](#recipient-scoping) below. Max 5,000 entries per request. |
+| Field             | Type       | Required | Description                                                                                                                                                                                                |
+| ----------------- | ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `subject`         | `string`   | Yes      | The email subject line.                                                                                                                                                                                    |
+| `content`         | `string`   | Yes      | The newsletter body. Supports GitHub-style Markdown, footnotes, task lists, code fences, sub/superscript, and supported standalone media links. Template variables are rendered for each recipient.        |
+| `recipientEmails` | `string[]` | No\*     | Email addresses to send to. **Must belong to actual subscribers of this newsletter** — see [Recipient scoping](#recipient-scoping) below. Max 5,000 entries per request.                                   |
 | `segmentIds`      | `string[]` | No\*     | A list of segment IDs. Subscribers belonging to these segments are resolved, merged, and deduplicated with `recipientEmails`. See [Segmentations & External API](/docs/integrations/segments) for details. |
 
 \* At least one of `recipientEmails` or `segmentIds` must resolve to at least one actual subscriber, or the request fails with `400`.
@@ -47,16 +47,16 @@ The API uses the same Markdown renderer as dashboard sends: GitHub-style tables 
 
 Templates render separately for every resolved subscriber in the email subject and content:
 
-| Variable | Meaning |
-| --- | --- |
-| `{{ subscriber.name }}` | Subscriber name |
+| Variable                      | Meaning                           |
+| ----------------------------- | --------------------------------- |
+| `{{ subscriber.name }}`       | Subscriber name                   |
 | `{{ subscriber.first_name }}` | First word of the subscriber name |
-| `{{ subscriber.email }}` | Subscriber email |
-| `{{ newsletter.name }}` | Newsletter name |
-| `{{ newsletter.slug }}` | Newsletter slug |
-| `{{ email.subject }}` | Original subject template |
-| `{{ email.publish_date }}` | Send date |
-| `{{ unsubscribe_url }}` | Recipient's unsubscribe link |
+| `{{ subscriber.email }}`      | Subscriber email                  |
+| `{{ newsletter.name }}`       | Newsletter name                   |
+| `{{ newsletter.slug }}`       | Newsletter slug                   |
+| `{{ email.subject }}`         | Original subject template         |
+| `{{ email.publish_date }}`    | Send date                         |
+| `{{ unsubscribe_url }}`       | Recipient's unsubscribe link      |
 
 Supported filters: `default`, `upper`, `lower`, `capfirst`, and `urlencode`. Conditional blocks support `{% if variable %}`, `{% else %}`, and `{% endif %}` (also `not`, `==`, and `!=`).
 
@@ -68,6 +68,7 @@ Supported filters: `default`, `upper`, `lower`, `capfirst`, and `urlencode`. Con
 ```
 
 Variables are resolved only for active subscribers included in the request (including subscribers resolved from segments). Unsupported or unavailable variables remain unchanged in the rendered message.
+
 ## Recipient Scoping & Per-Request Limit
 
 `recipientEmails` is **not** an open list of arbitrary addresses — every address is checked against this newsletter's active subscribers (added via `POST /subscriber/new` or the dashboard). Any address that is not an active subscriber is silently skipped rather than failing the whole request. The response field `data.skippedNonSubscribers` reports how many were dropped.
@@ -191,5 +192,3 @@ if response.status_code == 200:
 else:
     print(f"Failed: {response.text}")
 ```
-
-**Note:** Markdown-to-HTML conversion is currently basic — it only recognizes `#`/`##`/`###` headings and blank lines as paragraph breaks. Rich formatting (lists, links, bold/italic, images) is not yet converted and will be sent as plain text.

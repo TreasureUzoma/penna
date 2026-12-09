@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { Card, CardContent } from "@workspace/ui/components/card";
 import { Checkbox } from "@workspace/ui/components/checkbox";
 import { Badge } from "@workspace/ui/components/badge";
+import { Skeleton } from "@workspace/ui/components/skeleton";
 import {
   Alert,
   AlertTitle,
@@ -70,7 +71,8 @@ export function PostEditor({
   const isPending = isCreating || isUpdating;
 
   const { data: segments } = useSegments(newsletterId);
-  const { data: subscribersData } = useSubscribers(newsletterId, 1, 1000);
+  const { data: subscribersData, isLoading: isSubscribersLoading } =
+    useSubscribers(newsletterId, 1, 1000, "subscribed");
 
   const [subject, setSubject] = useState(initialData?.subject || "");
   const [content, setContent] = useState(initialData?.body || "");
@@ -349,7 +351,11 @@ export function PostEditor({
                     variant="secondary"
                     className="ml-1.5 text-[10px] px-1.5 py-0"
                   >
-                    {getRecipientCount()}
+                    {isSubscribersLoading ? (
+                      <Skeleton className="h-3 w-6" />
+                    ) : (
+                      getRecipientCount()
+                    )}
                   </Badge>
                 </Button>
               </PopoverTrigger>

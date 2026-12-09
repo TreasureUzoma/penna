@@ -1,6 +1,9 @@
 import { envConfig } from "@/config";
 import { decryptDataSubtle, encryptDataSubtle } from "@/lib/encrypt";
-import { renderNewsletterMarkdown, renderNewsletterTemplate } from "@/lib/markdown";
+import {
+  renderNewsletterMarkdown,
+  renderNewsletterTemplate,
+} from "@/lib/markdown";
 import { db } from "@workspace/db";
 import { emails, newsletters, teamMembers } from "@workspace/db/schema";
 import type { ServiceResponse } from "@workspace/types";
@@ -20,7 +23,7 @@ import { emailCampaignWorkflow } from "./workflows/email-campaign";
 const triggerSendIfPublished = async (
   emailId: string,
   status: "published" | "draft" | undefined,
-  scheduledFor: Date | undefined
+  scheduledFor: Date | undefined,
 ) => {
   if (status !== "published") return;
 
@@ -33,7 +36,7 @@ const triggerSendIfPublished = async (
 const encryptionKey = envConfig.ENCRYPTION_KEY!;
 
 export const getEmails = async (
-  newsletterId: string
+  newsletterId: string,
 ): Promise<ServiceResponse> => {
   try {
     const data = await db
@@ -71,13 +74,15 @@ export const getEmails = async (
 
 export const getEmail = async (
   newsletterId: string,
-  emailId: string
+  emailId: string,
 ): Promise<ServiceResponse> => {
   try {
     const [email] = await db
       .select()
       .from(emails)
-      .where(and(eq(emails.newsletterId, newsletterId), eq(emails.id, emailId)));
+      .where(
+        and(eq(emails.newsletterId, newsletterId), eq(emails.id, emailId)),
+      );
 
     if (!email) {
       return {
@@ -116,7 +121,8 @@ export const createEmail = async (
   subject: string,
   body: string,
   status: "published" | "draft" = "draft",
-  sentAt?: Date
+  sentAt?: Date,
+  segmentIds?: string[],
 ): Promise<ServiceResponse> => {
   try {
     const encryptedBody = await encryptDataSubtle(body, encryptionKey);
@@ -129,6 +135,7 @@ export const createEmail = async (
         body: encryptedBody,
         status,
         ...(sentAt ? { sentAt } : {}),
+        ...(segmentIds && segmentIds.length > 0 ? { segmentIds } : {}),
       })
       .returning();
 
@@ -165,7 +172,7 @@ export const createEmail = async (
 
 export const deleteEmail = async (
   newsletterId: string,
-  emailId: string
+  emailId: string,
 ): Promise<ServiceResponse> => {
   try {
     const [deletedEmail] = await db
@@ -209,12 +216,9 @@ export const deleteEmail = async (
 export const recordSentNewsletterPost = async (
   newsletterId: string,
   subject: string,
-  content: string
+  content: string,
 ): Promise<void> => {
-  const encryptedBody = await encryptDataSubtle(
-    content,
-    encryptionKey
-  );
+  const encryptedBody = await encryptDataSubtle(content, encryptionKey);
   await db.insert(emails).values({
     newsletterId,
     subject,
@@ -228,7 +232,7 @@ export const recordSentNewsletterPost = async (
  * by the dashboard's cross-newsletter Posts page.
  */
 export const getAllNewsletterPosts = async (
-  userId: string
+  userId: string,
 ): Promise<ServiceResponse<InsertPost[]>> => {
   try {
     const userPosts = await db
@@ -250,7 +254,7 @@ export const getAllNewsletterPosts = async (
       userPosts.map(async (post) => ({
         ...post,
         body: await decryptDataSubtle(post.body, encryptionKey),
-      }))
+      })),
     );
 
     return {
@@ -273,7 +277,8 @@ export const updateEmail = async (
   subject?: string,
   body?: string,
   status?: "published" | "draft",
-  sentAt?: Date
+  sentAt?: Date,
+  segmentIds?: string[],
 ): Promise<ServiceResponse> => {
   try {
     const updateValues: Record<string, any> = {};
@@ -293,6 +298,10 @@ export const updateEmail = async (
       updateValues.moderationBlockedCategory = null;
     }
     if (sentAt !== undefined) updateValues.sentAt = sentAt;
+    // null explicitly clears segment targeting (send to all); an array scopes it.
+    if (segmentIds !== undefined) {
+      updateValues.segmentIds = segmentIds.length > 0 ? segmentIds : null;
+    }
 
     if (Object.keys(updateValues).length === 0) {
       return {
@@ -327,7 +336,7 @@ export const updateEmail = async (
       try {
         updatedEmail.body = await decryptDataSubtle(
           updatedEmail.body,
-          encryptionKey
+          encryptionKey,
         );
       } catch (e) {
         console.error(`Failed to decrypt email body for ${updatedEmail.id}`, e);
@@ -375,13 +384,17 @@ const excerptOf = (markdown: string, length = 200): string =>
 export const getPublicEmails = async (
   newsletterId: string,
   page = 1,
-  limit = 10
+  limit = 10,
 ): Promise<ServiceResponse> => {
   try {
     const offset = (page - 1) * limit;
 
     const [newsletter] = await db
-      .select({ id: newsletters.id, slug: newsletters.slug, name: newsletters.name })
+      .select({
+        id: newsletters.id,
+        slug: newsletters.slug,
+        name: newsletters.name,
+      })
       .from(newsletters)
       .where(eq(newsletters.id, newsletterId));
     const rows = await db
@@ -396,8 +409,8 @@ export const getPublicEmails = async (
         and(
           eq(emails.newsletterId, newsletterId),
           eq(emails.status, "published"),
-          lte(emails.sentAt, new Date())
-        )
+          lte(emails.sentAt, new Date()),
+        ),
       )
       .orderBy(desc(emails.sentAt))
       .limit(limit)
@@ -414,7 +427,9 @@ export const getPublicEmails = async (
             email: { subject: row.subject, publish_date: row.sentAt },
             unsubscribe_url: "",
           };
-          excerpt = excerptOf(renderNewsletterTemplate(decrypted, templateContext));
+          excerpt = excerptOf(
+            renderNewsletterTemplate(decrypted, templateContext),
+          );
         } catch (e) {
           console.error(`Failed to decrypt email body for ${row.id}`, e);
         }
@@ -430,7 +445,7 @@ export const getPublicEmails = async (
           sentAt: row.sentAt,
           excerpt,
         };
-      })
+      }),
     );
 
     return {
@@ -442,7 +457,9 @@ export const getPublicEmails = async (
     return {
       success: false,
       message:
-        err instanceof Error ? err.message : "Something went wrong fetching posts",
+        err instanceof Error
+          ? err.message
+          : "Something went wrong fetching posts",
       data: null,
     };
   }
@@ -451,7 +468,7 @@ export const getPublicEmails = async (
 /** A single published post's rendered HTML, for the public single-post page. */
 export const getPublicEmail = async (
   newsletterId: string,
-  emailId: string
+  emailId: string,
 ): Promise<ServiceResponse> => {
   try {
     const [row] = await db
@@ -462,8 +479,8 @@ export const getPublicEmail = async (
           eq(emails.newsletterId, newsletterId),
           eq(emails.id, emailId),
           eq(emails.status, "published"),
-          lte(emails.sentAt, new Date())
-        )
+          lte(emails.sentAt, new Date()),
+        ),
       );
 
     if (!row) {
@@ -471,7 +488,11 @@ export const getPublicEmail = async (
     }
 
     const [newsletter] = await db
-      .select({ id: newsletters.id, slug: newsletters.slug, name: newsletters.name })
+      .select({
+        id: newsletters.id,
+        slug: newsletters.slug,
+        name: newsletters.name,
+      })
       .from(newsletters)
       .where(eq(newsletters.id, newsletterId));
     const templateContext = {
@@ -503,7 +524,9 @@ export const getPublicEmail = async (
     return {
       success: false,
       message:
-        err instanceof Error ? err.message : "Something went wrong fetching post",
+        err instanceof Error
+          ? err.message
+          : "Something went wrong fetching post",
       data: null,
     };
   }

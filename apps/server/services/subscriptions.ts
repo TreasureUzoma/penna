@@ -179,19 +179,21 @@ export const getNewsletterSubscribers = (
   newsletterId: string,
   page = 1,
   limit = 10,
-  status: SubscriberStatus = "subscribed",
+  status?: SubscriberStatus,
 ) => {
   const offset = (page - 1) * limit;
+
+  const whereClause = status
+    ? and(
+        eq(subscribers.newsletterId, newsletterId),
+        eq(subscribers.status, status),
+      )
+    : eq(subscribers.newsletterId, newsletterId);
 
   const subscribersData = db
     .select()
     .from(subscribers)
-    .where(
-      and(
-        eq(subscribers.newsletterId, newsletterId),
-        eq(subscribers.status, status),
-      ),
-    )
+    .where(whereClause)
     .limit(limit)
     .offset(offset);
 

@@ -80,6 +80,7 @@ type UpdateEmailValues = {
   body?: string;
   status?: "published" | "draft";
   sentAt?: string;
+  segmentIds?: string[];
 };
 
 export function useUpdateEmail(newsletterId: string) {

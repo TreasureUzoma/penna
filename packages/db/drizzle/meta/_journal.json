@@ -36,6 +36,13 @@
       "when": 1794393050771,
       "tag": "0004_natural_lady_mastermind",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796819108699,
+      "tag": "0005_bouncy_zemo",
+      "breakpoints": true
     }
   ]
 }

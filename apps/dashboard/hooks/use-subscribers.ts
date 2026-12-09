@@ -14,13 +14,18 @@ export interface Subscriber {
 
 import { PaginatedResponse } from "@workspace/types";
 
-export function useSubscribers(newsletterId: string, page = 1, limit = 10) {
+export function useSubscribers(
+  newsletterId: string,
+  page = 1,
+  limit = 10,
+  status?: "subscribed" | "pending" | "unsubscribed" | "bounced",
+) {
   return useQuery({
-    queryKey: ["subscribers", newsletterId, page, limit],
+    queryKey: ["subscribers", newsletterId, page, limit, status],
     queryFn: async () => {
       const res = await api.get<{ data: PaginatedResponse<Subscriber> }>(
         `/newsletters/${newsletterId}/subscribers`,
-        { params: { page, limit } },
+        { params: { page, limit, ...(status ? { status } : {}) } },
       );
       return res.data.data;
     },

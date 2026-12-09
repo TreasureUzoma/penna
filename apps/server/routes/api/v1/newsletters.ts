@@ -611,6 +611,7 @@ newslettersRoute.post(
       body: z.string().min(1),
       status: z.enum(["published", "draft"]).optional(),
       sentAt: z.coerce.date().optional(),
+      segmentIds: z.array(z.string().uuid()).optional(),
     }),
     (result, c) => {
       if (!result.success) {
@@ -620,7 +621,7 @@ newslettersRoute.post(
   ),
   async (c) => {
     const { id: newsletterId } = c.req.valid("param");
-    const { subject, body, status, sentAt } = c.req.valid("json");
+    const { subject, body, status, sentAt, segmentIds } = c.req.valid("json");
     const newsletterOrRes = await getNewsletterOrFail(c, newsletterId, [
       "owner",
       "admin",
@@ -635,6 +636,7 @@ newslettersRoute.post(
       body,
       status,
       sentAt,
+      segmentIds,
     );
     return c.json(serviceData, routeStatus(serviceData));
   },
@@ -659,6 +661,7 @@ newslettersRoute.patch(
       body: z.string().min(1).optional(),
       status: z.enum(["published", "draft"]).optional(),
       sentAt: z.coerce.date().optional(),
+      segmentIds: z.array(z.string().uuid()).optional(),
     }),
     (result, c) => {
       if (!result.success) {
@@ -668,7 +671,7 @@ newslettersRoute.patch(
   ),
   async (c) => {
     const { id: newsletterId, emailId } = c.req.valid("param");
-    const { subject, body, status, sentAt } = c.req.valid("json");
+    const { subject, body, status, sentAt, segmentIds } = c.req.valid("json");
     const newsletterOrRes = await getNewsletterOrFail(c, newsletterId, [
       "owner",
       "admin",
@@ -684,6 +687,7 @@ newslettersRoute.patch(
       body,
       status,
       sentAt,
+      segmentIds,
     );
     return c.json(serviceData, routeStatus(serviceData));
   },

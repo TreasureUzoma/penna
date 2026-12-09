@@ -290,6 +290,10 @@ export const emails = pgTable(
     moderationBlockedAt: timestamp("moderation_blocked_at"),
     moderationBlockedReason: text("moderation_blocked_reason"),
     moderationBlockedCategory: text("moderation_blocked_category"),
+    // Null means "send to all subscribed subscribers". A non-null array
+    // scopes the send to only the subscribers in those segments. Set by
+    // the dashboard composer when the user selects specific segments.
+    segmentIds: jsonb("segment_ids").$type<string[]>(),
   },
   (table) => ({
     newsletterIdx: index("emails_newsletter_idx").on(table.newsletterId),
@@ -335,7 +339,9 @@ export const publicPageViews = pgTable(
       .notNull()
       .references(() => newsletters.id, { onDelete: "cascade" }),
     pageKey: text("page_key").notNull().default(""),
-    postId: uuid("post_id").references(() => emails.id, { onDelete: "cascade" }),
+    postId: uuid("post_id").references(() => emails.id, {
+      onDelete: "cascade",
+    }),
     day: timestamp("day", { mode: "date" }).notNull(),
     views: integer("views").notNull().default(0),
   },

@@ -65,6 +65,7 @@ export const emails = pgTable("emails", {
   moderationBlockedAt: timestamp("moderation_blocked_at"),
   moderationBlockedReason: text("moderation_blocked_reason"),
   moderationBlockedCategory: text("moderation_blocked_category"),
+  segmentIds: jsonb("segment_ids").$type<string[]>().default(null),
 });
 
 export const subscribers = pgTable("subscribers", {
@@ -121,4 +122,11 @@ export const emailRecipients = pgTable("email_recipients", {
   openedAt: timestamp("opened_at"),
   clickedAt: timestamp("clicked_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const segmentSubscribers = pgTable("segment_subscribers", {
+  serial: serial("serial").primaryKey(),
+  id: uuid("id").defaultRandom().notNull().unique(),
+  segmentId: uuid("segment_id").notNull(),
+  subscriberId: uuid("subscriber_id").notNull(),
 });

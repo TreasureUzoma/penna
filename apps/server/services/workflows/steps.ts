@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { decryptDataSubtle } from "@/lib/encrypt";
 import { envConfig } from "@/config";
 import { moderateNewsletterContent } from "../moderation";
@@ -72,16 +72,50 @@ export async function prepareEmailSend(
     return { status: "failed", reason: "Newsletter not found" };
   }
 
-  const subscriberRows = await dbLite
-    .select({ email: schema.subscribers.email, name: schema.subscribers.name })
-    .from(schema.subscribers)
-    .where(
-      and(
-        eq(schema.subscribers.newsletterId, email.newsletterId),
-        eq(schema.subscribers.status, "subscribed"),
-      ),
-    );
-  const recipients = subscriberRows.map((row) => ({ email: row.email, name: row.name }));
+  const segmentIds = email.segmentIds as string[] | null | undefined;
+  let subscriberRows: Array<{ email: string; name: string | null }>;
+
+  if (segmentIds && segmentIds.length > 0) {
+    // Segment-scoped send: resolve subscribers that belong to any of the
+    // specified segments AND are subscribed. selectDistinct deduplicates
+    // a subscriber that appears in multiple selected segments.
+    subscriberRows = await dbLite
+      .selectDistinct({
+        email: schema.subscribers.email,
+        name: schema.subscribers.name,
+      })
+      .from(schema.segmentSubscribers)
+      .innerJoin(
+        schema.subscribers,
+        eq(schema.segmentSubscribers.subscriberId, schema.subscribers.id),
+      )
+      .where(
+        and(
+          inArray(schema.segmentSubscribers.segmentId, segmentIds),
+          eq(schema.subscribers.newsletterId, email.newsletterId),
+          eq(schema.subscribers.status, "subscribed"),
+        ),
+      );
+  } else {
+    // No segment restriction — send to all subscribed subscribers.
+    subscriberRows = await dbLite
+      .select({
+        email: schema.subscribers.email,
+        name: schema.subscribers.name,
+      })
+      .from(schema.subscribers)
+      .where(
+        and(
+          eq(schema.subscribers.newsletterId, email.newsletterId),
+          eq(schema.subscribers.status, "subscribed"),
+        ),
+      );
+  }
+
+  const recipients = subscriberRows.map((row) => ({
+    email: row.email,
+    name: row.name,
+  }));
 
   console.log("[workflow] prepareEmailSend subscribers loaded", {
     emailId,
@@ -147,7 +181,11 @@ export async function prepareEmailSend(
 
   return {
     status: "ready",
-    newsletter: { id: newsletter.id, slug: newsletter.slug, name: newsletter.name },
+    newsletter: {
+      id: newsletter.id,
+      slug: newsletter.slug,
+      name: newsletter.name,
+    },
     emailId: (newsletter.config as { emailTracking?: boolean } | null)
       ?.emailTracking
       ? email.id
