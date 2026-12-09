@@ -1,132 +1,135 @@
-"use client";
-
-import { useState } from "react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@workspace/ui/components/card";
-import { Button } from "@workspace/ui/components/button";
-import { Input } from "@workspace/ui/components/input";
-import { Check } from "lucide-react";
-import { getPlanForSubscriberCount } from "@workspace/constants/plans";
+import { plans } from "@workspace/constants/plans";
 import Link from "next/link";
-import { meta } from "@workspace/constants/meta";
+import { PricingCalculator } from "./pricing-calculator";
+
+const sentenceCase = (value: string) =>
+  value.charAt(0).toUpperCase() + value.slice(1);
 
 export function Pricings() {
-  const [subscriberCount, setSubscriberCount] = useState(1000);
-  const [inputValue, setInputValue] = useState("1000");
-
-  const plan = getPlanForSubscriberCount(subscriberCount);
-  const isCustomPricing = plan.price === null;
-  const sentenceCase = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let value = e.target.value;
-
-    if (value.length > 1 && value.startsWith("0")) {
-      value = value.replace(/^0+/, "");
-    } else if (value.length === 0) {
-      value = "0";
-    }
-
-    setInputValue(value);
-
-    const numValue = Number(value);
-    setSubscriberCount(Math.max(0, numValue));
+  const pricingSchema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Penna pricing plans",
+    itemListElement: plans.map((plan, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "Offer",
+        name: `${sentenceCase(plan.name)} Plan`,
+        description: plan.description,
+        price: plan.price,
+        priceCurrency: "USD",
+        availability: "https://schema.org/InStock",
+        url: "https://penna.dev/#pricing",
+        ...(plan.subscribers
+          ? {
+              eligibleQuantity: {
+                "@type": "QuantitativeValue",
+                maxValue: plan.subscribers,
+              },
+            }
+          : {}),
+      },
+    })),
   };
 
   return (
-    <section
-      className="w-full max-w-3xl mx-auto p-4 md:py-5 space-y-8"
-      id="pricing"
-    >
-      <div className="text-center space-y-4">
-        <h3 className="text-3xl md:text-4xl font-bold text-balance">
-          Simple, transparent pricing
-        </h3>
-        <p className="text-lg text-muted-foreground text-balance">
-          Enter your subscriber count to see your pricing.
-        </p>
-      </div>
+    <>
+      {/* Critical inline styles to prevent FOUC - must be in head or before content */}
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+          .pricing-static-cards { display: grid; }
+          .pricing-calculator-wrapper { display: none; }
+          .js-enabled .pricing-static-cards { display: none; }
+          .js-enabled .pricing-calculator-wrapper { display: block; }
+        `,
+        }}
+      />
 
-      <div className="space-y-2">
-        <label htmlFor="subscribers" className="text-sm font-medium">
-          About how many subscribers do you have?
-        </label>
-        <Input
-          id="subscribers"
-          type="number"
-          min={0}
-          value={inputValue}
-          onChange={handleInputChange}
-          placeholder="Enter subscriber count"
-          className="text-lg h-12"
+      <section
+        className="mx-auto w-full max-w-5xl space-y-8 p-4 md:py-5"
+        id="pricing"
+      >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(pricingSchema) }}
         />
-      </div>
 
-      <Card className="border-2 border-primary shadow-lg">
-        <CardHeader>
-          <div className="flex items-start justify-between">
-            <div>
-              <CardTitle className="text-3xl">{sentenceCase(plan.name)}</CardTitle>
-              <CardDescription className="text-base mt-2">
-                {sentenceCase(plan.description)}
-              </CardDescription>
-            </div>
-            <div className="text-right">
-              <div className="text-xl md:text-4xl font-bold">
-                {isCustomPricing ? "Custom" : sentenceCase(plan.priceLabel)}
-              </div>
-              {!isCustomPricing && (
-                <div className="text-sm text-muted-foreground">Per month</div>
-              )}
-            </div>
-          </div>
-        </CardHeader>
+        {/* Inline script that runs BEFORE content renders */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                document.documentElement.classList.add('js-enabled');
+              })();
+            `,
+          }}
+        />
 
-        <CardContent className="space-y-6">
-          <div className="p-4 bg-muted rounded-lg">
-            <p className="text-sm font-medium">
-              {plan.subscribers === null
-                ? "Unlimited subscribers"
-                : `Includes up to ${plan.subscribers.toLocaleString()} subscribers`}
-            </p>
-            {plan.subscribers !== null && (
-              <p className="text-sm text-muted-foreground mt-1">
-                Pass that and we'll ask you to upgrade — no surprise overage
-                charges.
-              </p>
-            )}
-          </div>
+        <div className="space-y-4 text-center">
+          <h3 className="text-balance text-3xl font-bold md:text-4xl">
+            Simple, transparent pricing
+          </h3>
+          <p className="text-balance text-lg text-muted-foreground">
+            Choose a plan for your newsletter audience.
+          </p>
+        </div>
 
-          <div className="space-y-3">
-            {plan.features.map((feature, i) => (
-              <div key={i} className="flex items-start gap-3">
-                <Check className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                <span className="text-sm">{sentenceCase(feature)}</span>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-
-        <CardFooter>
-          <Button asChild className="w-full" size="lg">
-            <Link
-              href={
-                plan.slug === "enterprise"
-                  ? `mailto:${meta.salesEmail}?subject=Enterprise Inquiry`
-                  : `settings/billing/subscribe?plan=${plan.slug}`
-              }
+        {/* Static cards - visible when JS is disabled */}
+        <div
+          className="pricing-static-cards gap-4 md:grid-cols-3"
+          aria-label="Available Penna plans"
+        >
+          {plans.map((plan) => (
+            <article
+              key={plan.slug}
+              className={`flex flex-col rounded-xl border bg-card p-5 text-left shadow-sm ${
+                plan.slug === "professional" ? "border-2 border-white" : ""
+              }`}
             >
-              {isCustomPricing ? "Contact sales" : "Get started"}
-            </Link>
-          </Button>
-        </CardFooter>
-      </Card>
-    </section>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h4 className="text-xl font-semibold">
+                    {sentenceCase(plan.name)}
+                  </h4>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {sentenceCase(plan.description)}
+                  </p>
+                </div>
+                <p className="shrink-0 text-lg font-bold">
+                  {sentenceCase(plan.priceLabel)}
+                  {plan.price !== null && plan.price > 0 ? "/month" : ""}
+                </p>
+              </div>
+
+              <p className="mt-4 text-sm font-medium">
+                {plan.subscribers === null
+                  ? "Unlimited subscribers"
+                  : `Up to ${plan.subscribers.toLocaleString()} subscribers`}
+              </p>
+
+              <ul className="mt-3 flex-1 space-y-1.5 text-sm text-muted-foreground">
+                {plan.features.map((feature) => (
+                  <li key={feature}>• {sentenceCase(feature)}</li>
+                ))}
+              </ul>
+
+              <Link
+                href={`/settings/billing/subscribe?plan=${plan.slug}`}
+                className="mt-5 inline-flex h-9 w-full items-center justify-center rounded-md border px-4 text-sm font-medium transition-colors hover:bg-muted"
+              >
+                Choose {sentenceCase(plan.name)}
+              </Link>
+            </article>
+          ))}
+        </div>
+
+        {/* Interactive calculator - visible when JS is enabled */}
+        <div className="pricing-calculator-wrapper mx-auto max-w-3xl">
+          <PricingCalculator />
+        </div>
+      </section>
+    </>
   );
 }
