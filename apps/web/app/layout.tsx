@@ -87,7 +87,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${fontSans.variable} ${fontMono.variable} font-sans antialiased has-grain`}
+        className={`${fontSans.variable} ${fontMono.variable} font-sans antialiased`}
       >
         <a
           href="#main-content"
