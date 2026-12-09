@@ -42,8 +42,8 @@ export const Footer = () => {
         <div className="space-y-3">
           <h3 className="font-bold text-lg">{meta.name}</h3>
           <p className="text-muted-foreground max-w-xs leading-relaxed">
-            Built for developersand creators who value speed, openness, and
-            simplicity.
+            Built for creators and developers who value speed, openness, and
+            control.
           </p>
         </div>
 
