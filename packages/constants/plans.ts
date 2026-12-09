@@ -83,7 +83,7 @@ export const plans: Plan[] = [
       "priority support",
       "custom domain",
       "remove branding",
-      "api access",
+      "API access",
       "team collaboration",
       "add members to newsletter",
       "newsletter transfer between teams",

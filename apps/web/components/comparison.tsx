@@ -56,9 +56,9 @@ export const Comparison = () => {
 
   const FeatureIcon = ({ value }: { value: boolean }) =>
     value ? (
-      <Check className="w-5 h-5 text-green-600" />
+      <Check className="w-5 h-5 text-green-600" aria-label="Yes" />
     ) : (
-      <X className="w-5 h-5 text-muted-foreground" />
+      <X className="w-5 h-5 text-muted-foreground" aria-label="No" />
     );
 
   return (

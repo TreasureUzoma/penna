@@ -4,7 +4,7 @@ const siteConfig = {
   name: "Penna",
   description:
     "The newsletter platform that gets out of your way. Write, send, and grow your newsletter with subscribers, segments, analytics, and your own domain. Open source alternative to Buttondown.",
-  url: process.env.NEXT_PUBLIC_WEB_URL || "https://penna.dev",
+  url: process.env.NEXT_PUBLIC_WEB_URL || "https://www.penna.dev",
   ogImage: "/opengraph-image",
   keywords: [
     "newsletter",
