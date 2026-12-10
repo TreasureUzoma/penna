@@ -43,6 +43,13 @@
       "when": 1796819108699,
       "tag": "0005_bouncy_zemo",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796899760058,
+      "tag": "0006_watery_scrambler",
+      "breakpoints": true
     }
   ]
 }

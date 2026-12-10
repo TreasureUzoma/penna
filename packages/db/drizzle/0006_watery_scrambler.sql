@@ -1,0 +1,1 @@
+ALTER TABLE "emails" ALTER COLUMN "segment_ids" DROP DEFAULT;

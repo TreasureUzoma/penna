@@ -35,13 +35,34 @@ export const createNewsletter = async (
   data: NewNewsletter,
 ): Promise<ServiceResponse> => {
   try {
+    // Check slug availability upfront so we return a clean error instead of
+    // leaking a raw Postgres unique-constraint message.
+    const [existing] = await db
+      .select({ id: newsletters.id })
+      .from(newsletters)
+      .where(eq(newsletters.slug, data.slug))
+      .limit(1);
+
+    if (existing) {
+      return {
+        data: null,
+        success: false,
+        message: `The slug '${data.slug}' is already taken. Choose a different one.`,
+      };
+    }
+
+    const initialConfig: Record<string, unknown> = {};
+    if (data.replyTo) initialConfig.replyTo = data.replyTo;
+
     const [newsletter] = await db
       .insert(newsletters)
       .values({
         name: data.name,
         slug: data.slug,
-        description: data.description,
+        description: data.description || null,
         teamId: data.teamId,
+        isPrivateAt: data.isPublic ? null : new Date(),
+        config: initialConfig,
       })
       .returning();
     // No API key is generated here anymore — the owner creates their own
@@ -56,11 +77,15 @@ export const createNewsletter = async (
       success: true,
     };
   } catch (err) {
-    if (err instanceof Error) {
+    const msg = err instanceof Error ? err.message : "";
+    if (
+      msg.includes("newsletters_slug_unique") ||
+      (msg.includes("unique") && msg.includes("slug"))
+    ) {
       return {
         data: null,
         success: false,
-        message: err.message,
+        message: `The slug '${data.slug}' is already taken. Choose a different one.`,
       };
     }
     return {
@@ -174,7 +199,8 @@ export const updateNewsletter = async (
       data.avatarUrl !== undefined ||
       data.emailTracking !== undefined ||
       data.webhooks !== undefined ||
-      data.welcomeEmail !== undefined
+      data.welcomeEmail !== undefined ||
+      data.replyTo !== undefined
     ) {
       if (data.removeBranding) {
         const allowed = await canRemoveBranding(newsletterId);
@@ -279,6 +305,9 @@ export const updateNewsletter = async (
       }
       if (data.avatarUrl !== undefined) {
         mergedConfig.avatarUrl = data.avatarUrl || null;
+      }
+      if (data.replyTo !== undefined) {
+        mergedConfig.replyTo = data.replyTo || null;
       }
       if (data.emailTracking !== undefined) {
         mergedConfig.emailTracking = !!data.emailTracking;

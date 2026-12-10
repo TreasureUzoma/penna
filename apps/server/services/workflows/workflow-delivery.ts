@@ -113,6 +113,7 @@ async function sendWorkflowNewsletterEmail(
   removeBranding: boolean,
   fromDomain: string | null,
   emailId?: string,
+  replyTo?: string | null,
 ): Promise<boolean> {
   try {
     const { unsubscribeUrl, header } = await buildListUnsubscribeHeaders(
@@ -158,6 +159,7 @@ async function sendWorkflowNewsletterEmail(
             ],
           },
         },
+        ReplyToAddresses: replyTo ? [replyTo] : undefined,
       }),
     );
     return true;
@@ -195,6 +197,7 @@ export async function sendWorkflowEmailChunk(
   publishDate: string,
   removeBranding: boolean,
   emailId?: string,
+  replyTo?: string | null,
 ): Promise<{ sent: number; failed: number }> {
   const fromDomain = await getWorkflowSendingDomain(newsletter.id);
   let sent = 0;
@@ -211,6 +214,7 @@ export async function sendWorkflowEmailChunk(
         removeBranding,
         fromDomain,
         emailId,
+        replyTo,
       )
     ) {
       sent++;

@@ -19,6 +19,7 @@ export type PrepareEmailSendResult =
       publishDate: string;
       subscribers: Array<{ email: string; name: string | null }>;
       removeBranding: boolean;
+      replyTo?: string | null;
     };
 
 /**
@@ -195,6 +196,9 @@ export async function prepareEmailSend(
     publishDate: email.sentAt.toISOString(),
     subscribers: recipients,
     removeBranding,
+    replyTo:
+      (newsletter.config as { replyTo?: string | null } | null)?.replyTo ??
+      null,
   };
 }
 
@@ -218,6 +222,7 @@ export async function sendEmailChunk(
   publishDate: string,
   removeBranding: boolean,
   emailId?: string,
+  replyTo?: string | null,
 ): Promise<SendEmailChunkResult> {
   "use step";
 
@@ -236,6 +241,7 @@ export async function sendEmailChunk(
       publishDate,
       removeBranding,
       emailId,
+      replyTo,
     );
 
     console.log("[workflow] sendEmailChunk result", {

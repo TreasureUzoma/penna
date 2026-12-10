@@ -68,9 +68,10 @@ export async function emailCampaignWorkflow({
           recipients,
           prepared.publishDate,
           prepared.removeBranding,
-          prepared.emailId
-        )
-      )
+          prepared.emailId,
+          prepared.replyTo,
+        ),
+      ),
     );
 
     for (const result of results) {

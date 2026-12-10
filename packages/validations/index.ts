@@ -149,6 +149,10 @@ export const createNewsletterSchema = z.object({
     .max(255, "Description must be 255 characters or less")
     .optional(),
   isPublic: z.boolean({ required_error: "Visibility setting is required" }),
+  replyTo: z
+    .string({ required_error: "Reply-to email address is required" })
+    .email("Enter a valid reply-to email address")
+    .max(255, "Email must be 255 characters or less"),
 });
 
 export type NewNewsletter = z.infer<typeof createNewsletterSchema>;
@@ -253,6 +257,13 @@ export const updateNewsletterSchema = z.object({
   // Empty string clears it back to the initials fallback — see
   // updateNewsletter in apps/server/services/newsletters.ts.
   avatarUrl: z.string().url("Enter a valid URL").optional().or(z.literal("")),
+  // Empty string clears the reply-to header back to the sending domain default.
+  replyTo: z
+    .string()
+    .email("Enter a valid reply-to email address")
+    .max(255, "Email must be 255 characters or less")
+    .optional()
+    .or(z.literal("")),
 });
 
 export type UpdateNewsletter = z.infer<typeof updateNewsletterSchema>;
