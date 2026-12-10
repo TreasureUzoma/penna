@@ -9,7 +9,6 @@ import { Input } from "@workspace/ui/components/input";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -42,12 +41,9 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { InfoIcon } from "@hugeicons/core-free-icons";
 
 const STEPS = [
-  { title: "Name & Description", description: "What's your newsletter about?" },
-  {
-    title: "URL & Visibility",
-    description: "Choose your slug and who can see it.",
-  },
-  { title: "Sending Details", description: "Configure sending details." },
+  { title: "Name & Description" },
+  { title: "URL & Visibility" },
+  { title: "Sending Details" },
 ] as const;
 
 type Step = 0 | 1 | 2;
@@ -76,7 +72,6 @@ export function CreateNewsletterForm() {
     mode: "onTouched",
   });
 
-  // Prefill replyTo with the user's email once loaded
   useEffect(() => {
     if (profile?.email && !form.getValues("replyTo")) {
       form.setValue("replyTo", profile.email);
@@ -92,8 +87,10 @@ export function CreateNewsletterForm() {
     }
   }, [availableTeams, activeTeam?.id, form]);
 
-  // Auto-generate slug from name on step 0 → 1 transition
   const watchedName = form.watch("name");
+  const watchedSlug = form.watch("slug");
+
+  // Auto-generate slug from name when moving to step 1
   useEffect(() => {
     if (step === 0) return;
     const currentSlug = form.getValues("slug");
@@ -111,13 +108,12 @@ export function CreateNewsletterForm() {
     mutationFn: async (values: NewNewsletter) => {
       const res = await api.post("/newsletters/new", {
         ...values,
-        // Don't send empty strings for nullable fields
         description: values.description || undefined,
       });
       return res.data;
     },
     onSuccess: () => {
-      toast.success("Newsletter created successfully");
+      toast.success("Newsletter created");
       router.push("/newsletters");
       router.refresh();
     },
@@ -126,21 +122,22 @@ export function CreateNewsletterForm() {
     },
   });
 
-  async function goToNext() {
-    let fieldsToValidate: (keyof NewNewsletter)[] = [];
-    if (step === 0) fieldsToValidate = ["name", "description"];
-    if (step === 1) fieldsToValidate = ["slug", "isPublic"];
+  async function advance() {
+    // Validate the current step's fields
+    const fieldsByStep: Record<Step, (keyof NewNewsletter)[]> = {
+      0: ["name", "description"],
+      1: ["slug", "isPublic"],
+      2: ["replyTo", "teamId"],
+    };
+    const valid = await form.trigger(fieldsByStep[step]);
+    if (!valid) return;
 
-    const valid = await form.trigger(fieldsToValidate);
-    if (valid) setStep((s) => (s + 1) as Step);
-  }
-
-  function goBack() {
-    setStep((s) => (s - 1) as Step);
-  }
-
-  function onSubmit(values: NewNewsletter) {
-    mutate(values);
+    if (step < 2) {
+      setStep((s) => (s + 1) as Step);
+    } else {
+      // Last step — fire the create on Next, no extra button
+      mutate(form.getValues());
+    }
   }
 
   if (!isLoadingTeams && availableTeams.length === 0) {
@@ -152,8 +149,6 @@ export function CreateNewsletterForm() {
       </p>
     );
   }
-
-  const watchedSlug = form.watch("slug");
 
   return (
     <div className="space-y-6">
@@ -202,15 +197,16 @@ export function CreateNewsletterForm() {
         ))}
       </div>
 
-      <div>
-        <p className="text-sm font-medium">{STEPS[step].title}</p>
-        <p className="text-xs text-muted-foreground">
-          {STEPS[step].description}
-        </p>
-      </div>
+      <p className="text-sm font-medium">{STEPS[step].title}</p>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            advance();
+          }}
+          className="space-y-5"
+        >
           {/* Step 0 — Name & Description */}
           {step === 0 && (
             <>
@@ -231,7 +227,6 @@ export function CreateNewsletterForm() {
                   </FormItem>
                 )}
               />
-
               <FormField
                 control={form.control}
                 name="description"
@@ -244,10 +239,7 @@ export function CreateNewsletterForm() {
                       </span>
                     </FormLabel>
                     <FormControl>
-                      <Textarea
-                        placeholder="A short description of your newsletter"
-                        {...field}
-                      />
+                      <Textarea placeholder="A short description" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -274,15 +266,11 @@ export function CreateNewsletterForm() {
                           />
                         </TooltipTrigger>
                         <TooltipContent className="max-w-64">
-                          <p>
-                            The slug sets your sender address:{" "}
-                            <span className="font-medium">
-                              {watchedSlug || "your-slug"}
-                              @newsletter.penna.dev
-                            </span>
-                            . Subscribers see this in their inbox, so pick
-                            something recognisable.
-                          </p>
+                          Sets your sender address:{" "}
+                          <span className="font-medium">
+                            {watchedSlug || "your-slug"}@newsletter.penna.dev
+                          </span>
+                          . Pick something subscribers will recognise.
                         </TooltipContent>
                       </Tooltip>
                     </FormLabel>
@@ -292,10 +280,11 @@ export function CreateNewsletterForm() {
                         {...field}
                         autoFocus
                         onChange={(e) => {
-                          const value = e.target.value
-                            .toLowerCase()
-                            .replace(/[^a-z0-9-]/g, "");
-                          field.onChange(value);
+                          field.onChange(
+                            e.target.value
+                              .toLowerCase()
+                              .replace(/[^a-z0-9-]/g, ""),
+                          );
                         }}
                       />
                     </FormControl>
@@ -303,7 +292,6 @@ export function CreateNewsletterForm() {
                   </FormItem>
                 )}
               />
-
               <FormField
                 control={form.control}
                 name="isPublic"
@@ -319,46 +307,34 @@ export function CreateNewsletterForm() {
                           />
                         </TooltipTrigger>
                         <TooltipContent className="max-w-64">
-                          <p>
-                            Controls your public archive page at{" "}
-                            <span className="font-medium">
-                              penna.dev/{watchedSlug || "your-slug"}
-                            </span>{" "}
-                            only. Emails always send to subscribers regardless
-                            of this setting.
-                          </p>
+                          Controls your public archive page at penna.dev/
+                          {watchedSlug || "your-slug"} only. Emails always send
+                          regardless.
                         </TooltipContent>
                       </Tooltip>
                     </FormLabel>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-2 gap-3">
                       <div
                         className={cn(
-                          "cursor-pointer border rounded-lg p-4 flex flex-col gap-2 transition-all hover:border-primary/50",
+                          "cursor-pointer border rounded-lg p-4 flex items-center gap-2 font-medium text-sm transition-all hover:border-primary/50",
                           field.value === true
                             ? "border-primary bg-primary/5 ring-1 ring-primary"
                             : "bg-card",
                         )}
                         onClick={() => field.onChange(true)}
                       >
-                        <div className="flex items-center gap-2 font-medium">
-                          <Globe className="w-4 h-4" />
-                          Public
-                        </div>
+                        <Globe className="w-4 h-4" /> Public
                       </div>
-
                       <div
                         className={cn(
-                          "cursor-pointer border rounded-lg p-4 flex flex-col gap-2 transition-all hover:border-primary/50",
+                          "cursor-pointer border rounded-lg p-4 flex items-center gap-2 font-medium text-sm transition-all hover:border-primary/50",
                           field.value === false
                             ? "border-primary bg-primary/5 ring-1 ring-primary"
                             : "bg-card",
                         )}
                         onClick={() => field.onChange(false)}
                       >
-                        <div className="flex items-center gap-2 font-medium">
-                          <Lock className="w-4 h-4" />
-                          Private
-                        </div>
+                        <Lock className="w-4 h-4" /> Private
                       </div>
                     </div>
                     <FormMessage />
@@ -400,7 +376,6 @@ export function CreateNewsletterForm() {
                   )}
                 />
               )}
-
               <FormField
                 control={form.control}
                 name="replyTo"
@@ -416,15 +391,9 @@ export function CreateNewsletterForm() {
                           />
                         </TooltipTrigger>
                         <TooltipContent className="max-w-64">
-                          <p>
-                            Sending addresses like{" "}
-                            <span className="font-medium">
-                              {watchedSlug || "your-slug"}
-                              @newsletter.penna.dev
-                            </span>{" "}
-                            don't receive replies. Set an address here so
-                            subscriber replies actually reach you.
-                          </p>
+                          {watchedSlug || "your-slug"}@newsletter.penna.dev
+                          doesn't receive replies. Subscriber replies go here
+                          instead.
                         </TooltipContent>
                       </Tooltip>
                     </FormLabel>
@@ -448,24 +417,29 @@ export function CreateNewsletterForm() {
             <Button
               type="button"
               variant="ghost"
-              onClick={step === 0 ? () => router.back() : goBack}
+              onClick={
+                step === 0
+                  ? () => router.back()
+                  : () => setStep((s) => (s - 1) as Step)
+              }
               disabled={isPending}
             >
               {step > 0 && <ArrowLeft className="w-4 h-4 mr-1" />}
               {step === 0 ? "Cancel" : "Back"}
             </Button>
 
-            {step < 2 ? (
-              <Button type="button" onClick={goToNext}>
-                Next
-                <ArrowRight className="w-4 h-4 ml-1" />
-              </Button>
-            ) : (
-              <Button type="submit" disabled={isPending}>
-                {isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                Create Newsletter
-              </Button>
-            )}
+            <Button type="submit" disabled={isPending}>
+              {isPending ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : step < 2 ? (
+                <>
+                  Next
+                  <ArrowRight className="w-4 h-4 ml-1" />
+                </>
+              ) : (
+                "Create Newsletter"
+              )}
+            </Button>
           </div>
         </form>
       </Form>

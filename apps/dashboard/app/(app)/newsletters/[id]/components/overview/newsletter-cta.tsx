@@ -6,6 +6,7 @@ import { useState } from "react";
 import {
   CheckIcon,
   CheckmarkCircle01Icon,
+  LockIcon,
   PencilEdit01Icon,
   SendIcon,
   Share08Icon,
@@ -62,13 +63,22 @@ export function NewsletterCTA({ newsletter, stats }: NewsletterCTAProps) {
   } | null = null;
 
   if (stats?.totalSubscribers === 0) {
+    const isPrivate = !!newsletter.isPrivateAt;
     cta = {
-      title: "Share your signup link",
-      description:
-        "You don't have any subscribers yet. Share your signup page to start growing.",
-      buttonText: copied ? "Copied!" : "Copy Link",
-      icon: Share08Icon,
-      onClick: handleCopySignupLink,
+      title: isPrivate
+        ? "Your newsletter is private"
+        : "Share your signup link",
+      description: isPrivate
+        ? "This newsletter is set to private — the public signup page is hidden. Change visibility in settings to start accepting subscribers."
+        : "You don't have any subscribers yet. Share your signup page to start growing.",
+      buttonText: isPrivate
+        ? "Go to Settings"
+        : copied
+          ? "Copied!"
+          : "Copy Link",
+      icon: isPrivate ? LockIcon : Share08Icon,
+      href: isPrivate ? `/newsletters/${slug}/settings` : undefined,
+      onClick: isPrivate ? undefined : handleCopySignupLink,
     };
   } else if (hasNeverSent) {
     cta = {
