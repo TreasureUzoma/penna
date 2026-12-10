@@ -48,6 +48,7 @@ interface NavItem {
   href: string;
   icon: React.ReactNode;
   badge?: string;
+  children?: { label: string; href: string; danger?: boolean }[];
 }
 
 interface AppSidebarProps {
@@ -73,6 +74,8 @@ export default function AppSidebar({
   const isNewsletterRoute =
     segments[0] === "newsletters" && !!segments[1] && segments[1] !== "new";
   const newsletterSlug = isNewsletterRoute ? segments[1] : null;
+  const isSettingsRoute = isNewsletterRoute && segments[2] === "settings";
+  const [settingsOpen, setSettingsOpen] = React.useState(isSettingsRoute);
 
   const [isUserMenuOpen, setIsUserMenuOpen] = React.useState(false);
   const userMenuRef = React.useRef<HTMLDivElement>(null);
@@ -160,6 +163,41 @@ export default function AppSidebar({
           label: "Settings",
           href: `/newsletters/${newsletterSlug}/settings`,
           icon: <HugeiconsIcon icon={Settings01Icon} className="w-4 h-4" />,
+          children: [
+            {
+              label: "General",
+              href: `/newsletters/${newsletterSlug}/settings`,
+            },
+            {
+              label: "Sending",
+              href: `/newsletters/${newsletterSlug}/settings/sending`,
+            },
+            {
+              label: "Welcome Email",
+              href: `/newsletters/${newsletterSlug}/settings/welcome-email`,
+            },
+            {
+              label: "Tracking",
+              href: `/newsletters/${newsletterSlug}/settings/tracking`,
+            },
+            {
+              label: "Branding",
+              href: `/newsletters/${newsletterSlug}/settings/branding`,
+            },
+            {
+              label: "API Keys",
+              href: `/newsletters/${newsletterSlug}/settings/api-keys`,
+            },
+            {
+              label: "Team",
+              href: `/newsletters/${newsletterSlug}/settings/team`,
+            },
+            {
+              label: "Danger Zone",
+              href: `/newsletters/${newsletterSlug}/settings/danger`,
+              danger: true,
+            },
+          ],
         },
       ]
     : [];
@@ -243,14 +281,21 @@ export default function AppSidebar({
       {/* Navigation Items */}
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
         {navItems.map((item) => {
+          const hasChildren = !!item.children?.length;
+          const isParentActive = hasChildren
+            ? item.children!.some((c) => pathname === c.href)
+            : isActive(item.href);
+          const isExpanded = hasChildren && (settingsOpen || isParentActive);
+
           const link = (
             <Link
               href={item.href}
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors",
-                isActive(item.href)
+                isParentActive && !hasChildren
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted",
+                hasChildren && isParentActive && "text-foreground bg-muted",
               )}
             >
               <div className="flex-shrink-0">{item.icon}</div>
@@ -264,24 +309,92 @@ export default function AppSidebar({
                       {item.badge}
                     </span>
                   )}
+                  {hasChildren && (
+                    <HugeiconsIcon
+                      icon={ChevronDownIcon}
+                      className={cn(
+                        "w-3.5 h-3.5 transition-transform duration-200",
+                        isExpanded ? "rotate-180" : "",
+                      )}
+                    />
+                  )}
                 </>
               )}
             </Link>
           );
 
+          const parentEl = hasChildren ? (
+            <div
+              className={cn(
+                "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors cursor-pointer",
+                isParentActive
+                  ? "text-foreground bg-muted"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted",
+              )}
+              onClick={() => setSettingsOpen((o) => !o)}
+            >
+              <div className="flex-shrink-0">{item.icon}</div>
+              {!isCollapsed && (
+                <>
+                  <span className="text-sm font-medium flex-1">
+                    {item.label}
+                  </span>
+                  <HugeiconsIcon
+                    icon={ChevronDownIcon}
+                    className={cn(
+                      "w-3.5 h-3.5 transition-transform duration-200",
+                      isExpanded ? "rotate-180" : "",
+                    )}
+                  />
+                </>
+              )}
+            </div>
+          ) : null;
+
           return (
-            <motion.div key={item.href} whileHover={{ x: 4 }}>
+            <motion.div
+              key={item.href}
+              whileHover={hasChildren ? undefined : { x: 4 }}
+            >
               {isCollapsed ? (
-                // A portal-rendered tooltip instead of an absolutely
-                // positioned div — that div sat outside the collapsed
-                // (w-16) sidebar's bounds, and since it was still a
-                // descendant of this scrolling `<nav>`, its layout box
-                // made the nav horizontally scrollable even though the
-                // tooltip itself was invisible until hover.
                 <Tooltip>
                   <TooltipTrigger asChild>{link}</TooltipTrigger>
                   <TooltipContent side="right">{item.label}</TooltipContent>
                 </Tooltip>
+              ) : hasChildren ? (
+                <div>
+                  {parentEl}
+                  <AnimatePresence initial={false}>
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.18 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="mt-0.5 ml-3 pl-3 border-l border-border space-y-0.5 py-0.5">
+                          {item.children!.map((child) => (
+                            <Link
+                              key={child.href}
+                              href={child.href}
+                              className={cn(
+                                "block px-2 py-1.5 text-sm rounded-md transition-colors",
+                                pathname === child.href
+                                  ? "bg-primary text-primary-foreground font-medium"
+                                  : child.danger
+                                    ? "text-destructive hover:bg-destructive/10"
+                                    : "text-muted-foreground hover:text-foreground hover:bg-muted",
+                              )}
+                            >
+                              {child.label}
+                            </Link>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               ) : (
                 link
               )}
