@@ -1,104 +1,137 @@
-import { meta } from "@workspace/constants/meta";
 import Link from "next/link";
-import { ModeToggle } from "./theme-toggle";
+import { ArrowUpRight, Github } from "lucide-react";
+import { meta } from "@workspace/constants/meta";
+import Logo from "@workspace/ui/components/logo";
+import { FeatherIllustration } from "./feather-illustration";
+import styles from "./footer.module.css";
 
-const footerSections = [
+const navigation = [
   {
     title: "Product",
     links: [
-      { name: "Overview", url: "/" },
-      { name: "Pricing", url: "/#pricing" },
-      { name: "Docs", url: "/docs", external: true },
-      {
-        name: "AI integrations",
-        url: "/docs/integrations/mcp",
-        external: true,
-      },
+      { label: "Penna overview", href: "/" },
+      { label: "Pricing", href: "/#pricing" },
     ],
   },
+  {
+    title: "Documentation",
+    links: [{ label: "Documentation", href: "/docs" }],
+  },
+
   {
     title: "Company",
     links: [
-      { name: "About", url: "/about" },
-      { name: "Contact", url: "/contact" },
-      { name: "Privacy", url: "/privacy" },
-      { name: "Terms", url: "/terms" },
-      { name: "Refunds", url: "/refund" },
+      { label: "About Penna", href: "/about" },
+      { label: "Contact", href: "/contact" },
     ],
   },
   {
-    title: "Socials",
+    title: "Legal",
     links: [
-      { name: "GitHub", url: meta.socials.github, external: true },
-      { name: "X", url: meta.socials.x, external: true },
+      { label: "Privacy", href: "/privacy" },
+      { label: "Terms", href: "/terms" },
+      { label: "Refunds", href: "/refund" },
     ],
   },
 ];
 
-export const Footer = () => {
-  return (
-    <footer className="w-full border-t mt-36">
-      <div className="max-w-5xl mx-auto p-6 md:py-10 grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
-        <div className="space-y-3">
-          <h3 className="font-bold text-lg">{meta.name}</h3>
-          <p className="text-muted-foreground max-w-xs leading-relaxed">
-            Built for creators and developers who value speed, openness, and
-            control.
-          </p>
+function FooterLink({ label, href }: { label: string; href: string }) {
+  const className = styles.footerLink;
+  return href.startsWith("http") ? (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+    >
+      {label}
+    </a>
+  ) : (
+    <Link href={href} className={className}>
+      {label}
+    </Link>
+  );
+}
+
+export const Footer = () => (
+  <footer className={styles.footer}>
+    <div className={styles.inner}>
+      <div className={styles.lead}>
+        <div className={styles.featherStage}>
+          <FeatherIllustration />
         </div>
 
-        {footerSections.map((section) => (
-          <div key={section.title} className="space-y-3">
-            <h4 className="font-semibold text-base">{section.title}</h4>
-            <ul className="space-y-2">
-              {section.links.map((link) => (
-                <li key={link.name}>
-                  {link.external ? (
-                    <a
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:underline hover:text-muted-foreground"
-                    >
-                      {link.name}
-                    </a>
-                  ) : (
-                    <Link
-                      href={link.url}
-                      className="hover:underline hover:text-muted-foreground"
-                    >
-                      {link.name}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
+        <div className={styles.intro}>
+          <h2 className={styles.statement}>
+            Good ideas deserve a life beyond the page.
+          </h2>
+          <p className={styles.description}>
+            Penna is a publishing platform for creators, publishers, and
+            developers. Write with care, manage every subscriber, and publish
+            through a workflow that fits how you build.
+          </p>
+          <div className={styles.actions}>
+            <Link href="/login" className={styles.primaryLink}>
+              Start publishing with Penna
+              <ArrowUpRight className={styles.arrow} aria-hidden="true" />
+            </Link>
+            <Link href="/#pricing" className={styles.textLink}>
+              Explore plans
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <nav className={styles.navigation} aria-label="Footer navigation">
+        {navigation.map((group) => (
+          <div className={styles.navGroup} key={group.title}>
+            <h3 className={styles.navHeading}>{group.title}</h3>
+            {group.links.map((link) => (
+              <FooterLink key={link.label} {...link} />
+            ))}
           </div>
         ))}
-      </div>
-
-      <div className="text-[11px] sm:text-sm py-4 px-4 sm:px-6 flex flex-nowrap items-center justify-between gap-2 max-w-5xl mx-auto">
-        <p className="text-muted-foreground whitespace-nowrap truncate">
-          &copy; {new Date().getFullYear()} {meta.name}. MIT License.
-        </p>
-
-        <p>
-          Built with ❤️ by{" "}
-          <a
-            href={meta.developer.url}
-            className="underline hover:text-muted-foreground whitespace-nowrap"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {meta.developer.name} ({meta.developer.nickname})
-          </a>
-        </p>
-        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-          <div className="scale-80">
-            <ModeToggle />
+        <div className={styles.navGroup}>
+          <h3 className={styles.navHeading}>Elsewhere</h3>
+          <div className={styles.socialList}>
+            <a
+              href={meta.socials.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.socialLink}
+            >
+              <Github aria-hidden="true" size={16} />
+              <span>GitHub</span>
+            </a>
+            <a
+              href={meta.socials.x}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.socialLink}
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="currentColor"
+              >
+                <path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.2l7.3-8.4L2.8 2h6.5l4.4 5.9L18.9 2Zm-1.1 18h1.7L8.3 3.9H6.5L17.8 20Z" />
+              </svg>
+              <span>X</span>
+            </a>
           </div>
         </div>
+      </nav>
+
+      <div className={styles.bottom}>
+        <Link href="/" aria-label="Penna home" className={styles.brand}>
+          <Logo />
+        </Link>
+        <p>
+          © {new Date().getFullYear()} Penna. Made for independent publishing.
+        </p>
       </div>
-    </footer>
-  );
-};
+    </div>
+  </footer>
+);

@@ -1,6 +1,5 @@
 import { plans } from "@workspace/constants/plans";
 import Link from "next/link";
-import { PricingCalculator } from "./pricing-calculator";
 
 const sentenceCase = (value: string) =>
   value.charAt(0).toUpperCase() + value.slice(1);
@@ -34,21 +33,8 @@ export function Pricings() {
   };
 
   return (
-    <>
-      {/* Critical inline styles to prevent FOUC - must be in head or before content */}
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `
-          .pricing-static-cards { display: grid; }
-          .pricing-calculator-wrapper { display: none; }
-          .js-enabled .pricing-static-cards { display: none; }
-          .js-enabled .pricing-calculator-wrapper { display: block; }
-        `,
-        }}
-      />
-
       <section
-        className="mx-auto w-full max-w-5xl space-y-8 p-4 md:py-5"
+        className="mx-auto w-full max-w-6xl space-y-10 px-5 py-24 text-black md:px-10 md:py-32"
         id="pricing"
       >
         <script
@@ -56,48 +42,36 @@ export function Pricings() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(pricingSchema) }}
         />
 
-        {/* Inline script that runs BEFORE content renders */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                document.documentElement.classList.add('js-enabled');
-              })();
-            `,
-          }}
-        />
-
-        <div className="space-y-4 text-center">
-          <h3 className="text-balance text-3xl font-bold md:text-4xl">
-            Simple, transparent pricing
-          </h3>
-          <p className="text-balance text-lg text-muted-foreground">
-            Choose a plan for your newsletter audience.
+        <div className="mx-auto max-w-2xl space-y-3 text-center">
+          <h2 className="text-balance text-4xl font-medium tracking-[-0.045em] md:text-6xl">
+            Room to grow. No surprises.
+          </h2>
+          <p className="text-base leading-7 text-black/60 md:text-lg">
+            Pick a plan that fits your audience. Move up when you need to.
           </p>
         </div>
 
-        {/* Static cards - visible when JS is disabled */}
         <div
-          className="pricing-static-cards gap-4 md:grid-cols-3"
+          className="grid grid-cols-1 divide-y divide-black/15 md:grid-cols-3 md:divide-x md:divide-y-0"
           aria-label="Available Penna plans"
         >
           {plans.map((plan) => (
             <article
               key={plan.slug}
-              className={`flex flex-col rounded-xl border bg-card p-5 text-left shadow-sm ${
-                plan.slug === "professional" ? "border-2 border-white" : ""
+              className={`flex flex-col p-6 text-left md:p-8 ${
+                plan.slug === "professional" ? "bg-[#f6f5f2]" : "bg-white"
               }`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h4 className="text-xl font-semibold">
+                  <h4 className="text-2xl font-medium tracking-tight">
                     {sentenceCase(plan.name)}
                   </h4>
-                  <p className="mt-1 text-sm text-muted-foreground">
+                  <p className="mt-1 text-sm text-black/60">
                     {sentenceCase(plan.description)}
                   </p>
                 </div>
-                <p className="shrink-0 text-lg font-bold">
+                <p className="shrink-0 text-lg font-medium text-black">
                   {sentenceCase(plan.priceLabel)}
                   {plan.price !== null && plan.price > 0 ? "/month" : ""}
                 </p>
@@ -109,7 +83,7 @@ export function Pricings() {
                   : `Up to ${plan.subscribers.toLocaleString()} subscribers`}
               </p>
 
-              <ul className="mt-3 flex-1 space-y-1.5 text-sm text-muted-foreground">
+              <ul className="mt-3 flex-1 space-y-1.5 text-sm text-black/65">
                 {plan.features.map((feature) => (
                   <li key={feature}>• {sentenceCase(feature)}</li>
                 ))}
@@ -117,7 +91,7 @@ export function Pricings() {
 
               <Link
                 href={`/settings/billing/subscribe?plan=${plan.slug}`}
-                className="mt-5 inline-flex h-9 w-full items-center justify-center rounded-md border px-4 text-sm font-medium transition-colors hover:bg-muted"
+                className="mt-5 inline-flex h-10 w-full items-center justify-center rounded-md border border-black bg-black px-4 text-sm font-medium text-white transition-colors hover:bg-black/80"
               >
                 Choose {sentenceCase(plan.name)}
               </Link>
@@ -125,11 +99,6 @@ export function Pricings() {
           ))}
         </div>
 
-        {/* Interactive calculator - visible when JS is enabled */}
-        <div className="pricing-calculator-wrapper mx-auto max-w-3xl">
-          <PricingCalculator />
-        </div>
       </section>
-    </>
   );
 }

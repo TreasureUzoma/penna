@@ -1,180 +1,270 @@
-import { CheckCircle2, Clock3, Globe, ShieldCheck } from "lucide-react";
+import type { ReactNode } from "react";
+import {
+  Bold,
+  Check,
+  ChevronDown,
+  Eye,
+  Heading2,
+  Italic,
+  Link as LinkIcon,
+  List,
+  MoreHorizontal,
+  Search,
+  Send,
+  SlidersHorizontal,
+} from "lucide-react";
 
-const chartBars = [35, 52, 40, 68, 58, 82, 74];
-
-const DashboardMock = () => (
-  <div className="p-4 space-y-4">
-    <div className="grid grid-cols-2 gap-3">
-      <div className="rounded-lg border border-border bg-background p-3 space-y-1">
-        <p className="text-xs text-muted-foreground">Subscribers</p>
-        <p className="text-xl font-bold">2,481</p>
-        <p className="text-xs text-emerald-600 dark:text-emerald-400">
-          +12.4% this month
-        </p>
-      </div>
-      <div className="rounded-lg border border-border bg-background p-3 space-y-1">
-        <p className="text-xs text-muted-foreground">Open rate</p>
-        <p className="text-xl font-bold">58%</p>
-        <p className="text-xs text-emerald-600 dark:text-emerald-400">
-          Above average
-        </p>
-      </div>
-    </div>
-
-    <div className="rounded-lg border border-border bg-background p-3">
-      <div className="flex items-end justify-between gap-1.5 h-16">
-        {chartBars.map((height, i) => (
-          <div
-            key={i}
-            className="flex-1 rounded-sm bg-foreground/80"
-            style={{ height: `${height}%` }}
-          />
-        ))}
-      </div>
-    </div>
-  </div>
-);
-
-const MarkdownMock = () => (
-  <div className="grid grid-cols-2 divide-x divide-border h-full">
-    <div className="p-4 font-mono text-xs leading-relaxed space-y-1.5">
-      <p className="text-muted-foreground"># Weekly digest</p>
-      <p>&nbsp;</p>
-      <p className="text-muted-foreground">Hey **friends**</p>
-      <p>&nbsp;</p>
-      <p className="text-muted-foreground">- Shipped custom domains</p>
-      <p className="text-muted-foreground">- Fixed webhook retries</p>
-      <p className="text-muted-foreground">- New API endpoints</p>
-    </div>
-    <div className="p-4 text-xs leading-relaxed space-y-1.5">
-      <p className="text-sm font-bold">Weekly digest</p>
-      <p className="text-muted-foreground">
-        Hey <span className="font-semibold text-foreground">friends</span>,
-      </p>
-      <ul className="text-muted-foreground list-disc list-inside space-y-0.5">
-        <li>Shipped custom domains</li>
-        <li>Fixed webhook retries</li>
-        <li>New API endpoints</li>
-      </ul>
-    </div>
-  </div>
-);
-
-const subscriberRows = [
-  { initials: "jd", masked: "j••••@acme.io", status: "subscribed" as const },
-  { initials: "ml", masked: "m••••@gmail.com", status: "subscribed" as const },
-  { initials: "rk", masked: "r••••@vercel.com", status: "pending" as const },
+const subscribers = [
+  { name: "Avery Morgan", email: "avery@example.com", source: "website", status: "subscribed", joined: "May 14" },
+  { name: "Sofia Chen", email: "sofia@example.com", source: "api", status: "subscribed", joined: "May 12" },
+  { name: "Noah Patel", email: "noah@example.com", source: "csv import", status: "pending", joined: "May 10" },
 ];
 
-const SubscribersMock = () => (
-  <div className="p-4 space-y-2">
-    {subscriberRows.map((row) => (
-      <div
-        key={row.masked}
-        className="flex items-center gap-3 rounded-lg border border-border bg-background px-3 py-2"
-      >
-        <div className="w-7 h-7 shrink-0 rounded-full bg-muted flex items-center justify-center text-[10px] font-semibold uppercase">
-          {row.initials}
-        </div>
-        <span className="text-xs font-mono flex-1 truncate">{row.masked}</span>
-        {row.status === "subscribed" ? (
-          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-        ) : (
-          <Clock3 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-        )}
-      </div>
-    ))}
-  </div>
-);
-
-const DomainMock = () => (
-  <div className="p-4 space-y-2">
-    <div className="flex items-center gap-3 rounded-lg border border-border bg-background px-3 py-2.5">
-      <Globe className="w-4 h-4 text-muted-foreground shrink-0" />
-      <span className="text-xs font-mono flex-1 truncate">
-        news.yoursite.com
-      </span>
-      <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300">
-        <CheckCircle2 className="w-2.5 h-2.5" />
-        Verified
-      </span>
-    </div>
-    <div className="flex items-center gap-3 rounded-lg border border-border bg-background px-3 py-2.5">
-      <ShieldCheck className="w-4 h-4 text-muted-foreground shrink-0" />
-      <span className="text-xs flex-1">Remove Penna branding</span>
-      <div className="w-8 h-4.5 rounded-full bg-foreground/80 relative shrink-0">
-        <div className="absolute right-0.5 top-0.5 w-3.5 h-3.5 rounded-full bg-background" />
-      </div>
-    </div>
-  </div>
-);
-
-const showcases = [
-  {
-    title: "Dashboard",
-    description:
-      "Subscriber growth, open rates, and send history at a glance.",
-    mock: <DashboardMock />,
-  },
-  {
-    title: "Markdown editor",
-    description:
-      "Write in Markdown and see the rendered preview update as you type.",
-    mock: <MarkdownMock />,
-  },
-  {
-    title: "Subscriber management",
-    description:
-      "Segment, tag, and manage your list without leaving the dashboard.",
-    mock: <SubscribersMock />,
-  },
-  {
-    title: "Your own domain",
-    description:
-      "Verify a sending domain, remove Penna branding, and make it entirely yours.",
-    mock: <DomainMock />,
-  },
+const campaigns = [
+  { subject: "A slower way to work", sent: "May 12", recipients: "1,284", opens: "48.2%", clicks: "6.4%" },
+  { subject: "Notes from the studio", sent: "May 05", recipients: "1,261", opens: "51.7%", clicks: "7.1%" },
+  { subject: "What we’re reading", sent: "Apr 28", recipients: "1,239", opens: "46.9%", clicks: "5.8%" },
 ];
 
-export const ProductShowcase = () => {
+function FeatureIntro({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section id="features" className="p-4 md:p-5 flex items-center justify-center">
-      <div className="max-w-4xl w-full space-y-8">
-        <div className="space-y-2 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold">
-            A complete newsletter platform
-          </h2>
-          <p className="text-lg text-muted-foreground">
-            Everything you need to run a newsletter in one clean dashboard,
-            with no bloat or busywork.
-          </p>
+    <div className="max-w-sm self-center">
+      <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">{title}</h3>
+      <p className="mt-3 text-sm leading-6 text-black/65 md:text-base md:leading-7">{children}</p>
+    </div>
+  );
+}
+
+function EditorPreview() {
+  return (
+    <figure className="min-w-0">
+      <div
+        role="img"
+        aria-label="Illustrative Penna editor with a subject line, Markdown writing pane, email preview, and draft, schedule, and publish actions."
+        className="overflow-hidden border border-black/15 bg-white shadow-[0_18px_50px_-38px_rgba(0,0,0,0.35)]"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 px-4 py-3 md:px-5">
+          <div className="flex items-center gap-2 text-xs text-black/55">
+            <span className="font-semibold text-black">New post</span>
+            <span aria-hidden="true">/</span>
+            <span>Draft</span>
+          </div>
+          <div className="flex items-center gap-1.5 text-[11px]">
+            <span className="px-2 py-1 text-black/55">Save draft</span>
+            <span className="px-2 py-1 text-black/55">Schedule</span>
+            <span className="flex items-center gap-1 bg-black px-2.5 py-1.5 font-medium text-white">
+              <Send size={11} aria-hidden="true" /> Publish
+            </span>
+          </div>
         </div>
 
-        <div className="grid sm:grid-cols-2 gap-6">
-          {showcases.map((showcase) => (
-            <div
-              key={showcase.title}
-              className="border border-border rounded-xl bg-card/50 overflow-hidden flex flex-col"
-            >
-              <div className="p-6 pb-4 space-y-2">
-                <h3 className="text-lg font-semibold">{showcase.title}</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                  {showcase.description}
-                </p>
-              </div>
+        <div className="border-b border-black/10 px-4 py-3 md:px-5">
+          <p className="text-[10px] uppercase tracking-[0.12em] text-black/40">Subject</p>
+          <p className="mt-1 text-sm font-medium">On noticing the small things</p>
+        </div>
 
-              <div className="mt-auto border-t border-border bg-muted/30">
-                <div className="flex items-center gap-1.5 px-3 py-2 border-b border-border">
-                  <span className="w-2 h-2 rounded-full bg-border" />
-                  <span className="w-2 h-2 rounded-full bg-border" />
-                  <span className="w-2 h-2 rounded-full bg-border" />
-                </div>
-                {showcase.mock}
-              </div>
+        <div className="grid min-h-[260px] md:grid-cols-2">
+          <div className="border-b border-black/10 md:border-b-0 md:border-r">
+            <div className="flex items-center justify-between border-b border-black/10 px-4 py-2.5 text-[11px]">
+              <span className="font-medium">Write</span>
+              <span className="flex items-center gap-3 text-black/45" aria-hidden="true">
+                <Bold size={13} /><Italic size={13} /><Heading2 size={13} /><List size={13} /><LinkIcon size={13} />
+              </span>
             </div>
-          ))}
+            <div className="px-4 py-4 font-mono text-[11px] leading-[1.9] text-black/65 md:px-5">
+              <p className="text-black/35"># A note on attention</p>
+              <p className="mt-2">The best ideas rarely arrive all at once.</p>
+              <p className="mt-2">They gather in the margins—in a sentence underlined, a question carried home.</p>
+              <p className="mt-2 text-black/35">_A letter from the editor_</p>
+            </div>
+          </div>
+
+          <div className="bg-[#fbfaf7]">
+            <div className="flex items-center gap-2 border-b border-black/10 px-4 py-2.5 text-[11px] text-black/55">
+              <Eye size={13} aria-hidden="true" /> Preview
+            </div>
+            <div className="px-5 py-6 md:px-7">
+              <p className="text-[9px] uppercase tracking-[0.2em] text-black/40">The Sunday Letter</p>
+              <h4 className="mt-3 font-serif text-xl leading-tight tracking-tight">A note on attention</h4>
+              <p className="mt-3 text-[11px] leading-5 text-black/60">
+                The best ideas rarely arrive all at once. They gather in the margins—in a sentence underlined, a question carried home.
+              </p>
+              <p className="mt-3 font-serif text-xs italic text-black/50">A letter from the editor</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/10 px-4 py-2.5 text-[10px] text-black/45">
+          <span>Recipients · All subscribers</span>
+          <span>Ready to publish</span>
+        </div>
+      </div>
+      <figcaption className="mt-3 text-xs text-black/45">Compose in Markdown, preview the email, then save, schedule, or publish.</figcaption>
+    </figure>
+  );
+}
+
+function SubscriberPreview() {
+  return (
+    <figure className="min-w-0">
+      <div className="overflow-hidden border border-black/15 bg-white shadow-[0_18px_50px_-38px_rgba(0,0,0,0.35)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 px-4 py-3 md:px-5">
+          <div>
+            <p className="text-sm font-semibold tracking-tight">Subscribers</p>
+            <p className="mt-0.5 text-[11px] text-black/45">Manage your audience</p>
+          </div>
+          <span className="flex items-center gap-1.5 border border-black/15 px-2.5 py-1.5 text-[11px] font-medium">
+            <span aria-hidden="true">+</span> Add subscriber
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 px-4 py-3 md:px-5">
+          <div className="flex min-w-0 flex-1 items-center gap-2 text-xs text-black/40">
+            <Search size={13} aria-hidden="true" />
+            <span>Search subscribers</span>
+          </div>
+          <span className="flex items-center gap-1.5 text-[11px] text-black/55">
+            <SlidersHorizontal size={13} aria-hidden="true" /> Filter <ChevronDown size={12} aria-hidden="true" />
+          </span>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[650px] text-left text-[11px]">
+            <caption className="sr-only">Illustrative subscriber rows with the real Penna fields: email, name, source, status, and joined date.</caption>
+            <thead className="bg-[#fbfaf7] text-[9px] uppercase tracking-[0.12em] text-black/45">
+              <tr>
+                <th className="px-4 py-2.5 font-medium">Email</th>
+                <th className="px-3 py-2.5 font-medium">Name</th>
+                <th className="px-3 py-2.5 font-medium">Source</th>
+                <th className="px-3 py-2.5 font-medium">Status</th>
+                <th className="px-3 py-2.5 font-medium">Joined</th>
+                <th className="px-3 py-2.5"><span className="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {subscribers.map((subscriber) => (
+                <tr className="border-t border-black/[0.07]" key={subscriber.email}>
+                  <td className="px-4 py-3 font-medium">{subscriber.email}</td>
+                  <td className="px-3 py-3 text-black/65">{subscriber.name}</td>
+                  <td className="px-3 py-3 text-black/55">{subscriber.source}</td>
+                  <td className="px-3 py-3">
+                    <span className={`inline-flex items-center gap-1.5 ${subscriber.status === "pending" ? "text-amber-700" : "text-emerald-800"}`}>
+                      <span className={`h-1.5 w-1.5 rounded-full ${subscriber.status === "pending" ? "bg-amber-500" : "bg-emerald-600"}`} />
+                      {subscriber.status}
+                    </span>
+                  </td>
+                  <td className="px-3 py-3 text-black/55">{subscriber.joined}</td>
+                  <td className="px-3 py-3 text-black/35"><MoreHorizontal size={14} aria-hidden="true" /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="grid gap-3 border-t border-black/10 bg-[#fbfaf7] px-4 py-3 sm:grid-cols-[auto_1fr] sm:items-center md:px-5">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-black/45">Segments</p>
+          <div className="flex flex-wrap gap-2">
+            <span className="inline-flex items-center gap-1.5 border border-black/10 bg-white px-2 py-1 text-[10px] text-black/65"><span className="h-1.5 w-1.5 rounded-full bg-[#9b8463]" /> Weekly readers</span>
+            <span className="inline-flex items-center gap-1.5 border border-black/10 bg-white px-2 py-1 text-[10px] text-black/65"><span className="h-1.5 w-1.5 rounded-full bg-[#728477]" /> Product notes</span>
+            <span className="text-[10px] text-black/40">Sample data</span>
+          </div>
+        </div>
+      </div>
+      <figcaption className="mt-3 text-xs text-black/45">Import, filter, and organize subscribers by source, status, and segments.</figcaption>
+    </figure>
+  );
+}
+
+function CampaignPreview() {
+  return (
+    <figure className="min-w-0">
+      <div className="overflow-hidden border border-black/15 bg-white shadow-[0_18px_50px_-38px_rgba(0,0,0,0.35)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 px-4 py-3 md:px-5">
+          <div>
+            <p className="text-sm font-semibold tracking-tight">Sent campaigns</p>
+            <p className="mt-0.5 text-[11px] text-black/45">Campaign performance</p>
+          </div>
+          <span className="flex items-center gap-1 text-[11px] text-black/55">
+            Last 30 days <ChevronDown size={12} aria-hidden="true" />
+          </span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[590px] text-left text-[11px]">
+            <caption className="sr-only">Illustrative campaign history with recipient counts, open rates, and click rates.</caption>
+            <thead className="text-[9px] uppercase tracking-[0.11em] text-black/45">
+              <tr>
+                <th className="px-4 py-2.5 font-medium md:px-5">Campaign</th>
+                <th className="px-3 py-2.5 font-medium">Sent</th>
+                <th className="px-3 py-2.5 text-right font-medium">Recipients</th>
+                <th className="px-3 py-2.5 text-right font-medium">Opens</th>
+                <th className="px-4 py-2.5 text-right font-medium md:px-5">Clicks</th>
+              </tr>
+            </thead>
+            <tbody>
+              {campaigns.map((campaign) => (
+                <tr className="border-t border-black/[0.07]" key={campaign.subject}>
+                  <td className="px-4 py-3 font-medium md:px-5">{campaign.subject}</td>
+                  <td className="px-3 py-3 text-black/55">{campaign.sent}</td>
+                  <td className="px-3 py-3 text-right tabular-nums">{campaign.recipients}</td>
+                  <td className="px-3 py-3 text-right tabular-nums">{campaign.opens}</td>
+                  <td className="px-4 py-3 text-right tabular-nums md:px-5">{campaign.clicks}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/10 px-4 py-2.5 text-[10px] text-black/45 md:px-5">
+          <span>Open and click tracking</span>
+          <span className="inline-flex items-center gap-1.5"><Check size={12} aria-hidden="true" /> Available on eligible plans</span>
+        </div>
+      </div>
+      <figcaption className="mt-3 text-xs text-black/45">Review sent history, recipients, opens, and clicks. Figures shown are illustrative.</figcaption>
+    </figure>
+  );
+}
+
+export function ProductShowcase() {
+  return (
+    <section id="features" className="bg-white px-5 py-24 text-black md:px-10 md:py-32">
+      <div className="mx-auto max-w-6xl">
+        <header className="grid gap-6 md:grid-cols-[1fr_0.55fr] md:items-end md:gap-12">
+          <div>
+            <h2 className="max-w-3xl text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.045em] md:text-6xl">
+              Write and manage newsletters in one place
+            </h2>
+          </div>
+          <p className="max-w-sm text-sm leading-6 text-black/60 md:justify-self-end md:text-base md:leading-7">
+            Everything you need to write, publish, and grow your newsletter.
+          </p>
+        </header>
+
+        <div className="mt-16 md:mt-24">
+          <article className="grid gap-8 py-8 md:gap-12 lg:grid-cols-[0.65fr_1.35fr] lg:items-center lg:gap-16 lg:py-12">
+            <FeatureIntro title="Write and send">
+              Draft in Markdown, preview the email, and send from the dashboard.
+            </FeatureIntro>
+            <EditorPreview />
+          </article>
+
+          <article className="grid gap-8 border-t border-black/10 py-10 md:gap-12 lg:grid-cols-[1.35fr_0.65fr] lg:items-center lg:gap-16 lg:py-14">
+            <div className="lg:order-1">
+              <FeatureIntro title="Manage subscribers">
+                Import readers, manage signups, and organize lists with segments.
+              </FeatureIntro>
+            </div>
+            <div className="lg:order-0">
+              <SubscriberPreview />
+            </div>
+          </article>
+
+          <article className="grid gap-8 border-t border-black/10 py-10 md:gap-12 lg:grid-cols-[0.65fr_1.35fr] lg:items-center lg:gap-16 lg:py-14">
+            <FeatureIntro title="Track performance">
+              Review campaign history and email engagement on eligible plans.
+            </FeatureIntro>
+            <CampaignPreview />
+          </article>
         </div>
       </div>
     </section>
   );
-};
+}

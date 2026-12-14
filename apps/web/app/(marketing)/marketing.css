@@ -1,0 +1,22 @@
+.marketing-site {
+  color-scheme: light;
+  --background: #fff;
+  --foreground: #000;
+  --card: #fff;
+  --card-foreground: #000;
+  --popover: #fff;
+  --popover-foreground: #000;
+  --primary: #000;
+  --primary-foreground: #fff;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #000;
+  --muted: #f5f5f5;
+  --muted-foreground: #555;
+  --accent: #f5f5f5;
+  --accent-foreground: #000;
+  --border: #dedede;
+  --input: #dedede;
+  --ring: #000;
+  background: #fff;
+  color: #000;
+}
