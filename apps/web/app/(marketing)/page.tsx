@@ -7,11 +7,34 @@ import { Comparison } from "@/components/comparison";
 import Faq from "@/components/faq";
 
 export const metadata: Metadata = {
-  title: "Penna: Newsletter Platform for Creators, Publishers, and Teams",
+  title: "A publishing home for people and AI agents | Penna",
   description:
-    "Write and send newsletters, manage subscribers, and grow your audience with Penna. Use a simple dashboard, automate with an API, or self-host the open-source platform.",
+    "Write, publish, and grow your newsletter with Penna. Manage subscribers from one workspace or connect through the REST API.",
+  openGraph: {
+    type: "website",
+    url: "https://penna.dev/",
+    title: "A publishing home for people and AI agents",
+    description:
+      "Write, publish, and grow your newsletter with Penna. Manage subscribers from one workspace or connect through the REST API.",
+    siteName: "Penna",
+    images: [
+      {
+        url: "https://penna.dev/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "A publishing home for people and AI agents. Penna.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "A publishing home for people and AI agents | Penna",
+    description:
+      "Write, publish, and grow your newsletter with Penna. Manage subscribers from one workspace or connect through the REST API.",
+    images: ["https://penna.dev/opengraph-image"],
+  },
   alternates: {
-    canonical: "/",
+    canonical: "https://penna.dev/",
   },
 };
 

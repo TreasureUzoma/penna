@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "website",
       images: [
         {
-          url: `/og?slug=${encodeURIComponent(slug)}`,
+          url: `https://penna.dev/${encodeURIComponent(slug)}/opengraph-image`,
           width: 1200,
           height: 630,
           alt: `${newsletter.name} newsletter`,
@@ -39,6 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
+      images: [`https://penna.dev/${encodeURIComponent(slug)}/opengraph-image`],
     },
     alternates: {
       canonical: url,
