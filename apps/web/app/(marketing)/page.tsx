@@ -7,9 +7,9 @@ import { Metadata } from "next";
 import Faq from "@/components/faq";
 
 export const metadata: Metadata = {
-  title: "Penna | Newsletter platform that gets out of your way",
+  title: "Penna: Newsletter Platform for Creators and Publishers",
   description:
-    "Write, send, and grow your newsletter with a platform that doesn't fight you. Manage subscribers, segments, analytics, custom domains, and use the API or connect AI tools. An open source alternative to Buttondown.",
+    "Write and send newsletters, manage subscribers, and grow your audience with Penna. Use a simple dashboard, automate with an API, or self-host the open-source platform.",
   alternates: {
     canonical: "/",
   },
