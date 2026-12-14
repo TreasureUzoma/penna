@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "guides/analytics",
     "guides/team-collaboration",
     "guides/billing-plans",
+    "examples/nextjs-newsletter-signup",
     "integrations/create",
     "integrations/get",
     "integrations/posts",

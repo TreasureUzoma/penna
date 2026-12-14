@@ -1,0 +1,199 @@
+---
+title: Add Newsletter Signup to a Next.js App
+description: "Build a Next.js App Router signup form that adds subscribers to Penna."
+---
+
+# Add Newsletter Signup to a Next.js App with Penna
+
+Connect a signup form in a Next.js App Router project to Penna. The form submits through a Server Action, so both API keys stay on the server. New subscribers receive a verification email and must confirm before they can receive newsletters.
+
+## What you need
+
+- A Penna account and a newsletter. [Create a free account](https://www.penna.dev/signup) if you don't have one.
+- A Next.js project using the App Router.
+- A Penna API key pair with the **Add subscribers** (`subscribers:write`) permission.
+
+## 1. Create a scoped API key
+
+In the Penna dashboard, open your newsletter's **Settings → API Keys** and create a key with only the **Add subscribers** permission. Copy the public key from the list and the private key when it is shown. Penna displays the private key only once. It is used by the Server Action and must stay server-side.
+
+The key pair is tied to one newsletter, so this example does not need a newsletter ID.
+
+## 2. Add the keys to your local environment
+
+In the root of your Next.js project, create or update `.env.local`:
+
+```dotenv
+PENNA_PUBLIC_KEY=penn_your_public_key
+PENNA_PRIVATE_KEY=pk_your_private_key
+```
+
+Do not prefix these variables with `NEXT_PUBLIC_`. Next.js only exposes variables with that prefix to browser code. Restart the development server after changing `.env.local`.
+
+## 3. Add the Server Action
+
+Create `app/actions.ts`:
+
+```ts
+"use server";
+
+export type SubscribeState = {
+  status: "idle" | "success" | "error";
+  message: string;
+};
+
+export async function subscribeToNewsletter(
+  _previousState: SubscribeState,
+  formData: FormData,
+): Promise<SubscribeState> {
+  const emailValue = formData.get("email");
+  const nameValue = formData.get("name");
+
+  if (typeof emailValue !== "string") {
+    return { status: "error", message: "Enter a valid email address." };
+  }
+
+  const email = emailValue.trim();
+  const name = typeof nameValue === "string" ? nameValue.trim() : "";
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (!emailPattern.test(email)) {
+    return { status: "error", message: "Enter a valid email address." };
+  }
+
+  if (name && (name.length < 2 || name.length > 40)) {
+    return {
+      status: "error",
+      message: "Your name must be between 2 and 40 characters.",
+    };
+  }
+
+  const publicKey = process.env.PENNA_PUBLIC_KEY;
+  const privateKey = process.env.PENNA_PRIVATE_KEY;
+
+  if (!publicKey || !privateKey) {
+    return {
+      status: "error",
+      message: "Newsletter signup is not configured yet.",
+    };
+  }
+
+  try {
+    const response = await fetch(
+      "https://api.penna.dev/api/v1/external/newsletters/subscriber/new",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-penna-public-key": publicKey,
+          "x-penna-private-key": privateKey,
+        },
+        body: JSON.stringify({ email, ...(name ? { name } : {}) }),
+        cache: "no-store",
+      },
+    );
+
+    const result: { success?: boolean; message?: string } = await response
+      .json()
+      .catch(() => ({}));
+
+    if (!response.ok || !result.success) {
+      return {
+        status: "error",
+        message: result.message ?? "We couldn't add you. Please try again.",
+      };
+    }
+
+    return {
+      status: "success",
+      message: result.message ?? "Check your inbox to confirm your subscription.",
+    };
+  } catch {
+    return {
+      status: "error",
+      message: "We couldn't reach the newsletter service. Please try again.",
+    };
+  }
+}
+```
+
+The API key pair is scoped to subscriber creation only. The Server Action sends the request from the server, so the private key never enters the page's JavaScript.
+
+## 4. Build the form
+
+Create `app/newsletter-signup-form.tsx`:
+
+```tsx
+"use client";
+
+import { useActionState } from "react";
+import {
+  subscribeToNewsletter,
+  type SubscribeState,
+} from "./actions";
+
+const initialState: SubscribeState = { status: "idle", message: "" };
+
+export function NewsletterSignupForm() {
+  const [state, formAction, isPending] = useActionState(
+    subscribeToNewsletter,
+    initialState,
+  );
+
+  return (
+    <form action={formAction}>
+      <label htmlFor="name">Name (optional)</label>
+      <input id="name" name="name" type="text" autoComplete="name" />
+
+      <label htmlFor="email">Email address</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        autoComplete="email"
+        required
+      />
+
+      <button type="submit" disabled={isPending}>
+        {isPending ? "Subscribing…" : "Subscribe"}
+      </button>
+
+      {state.message && (
+        <p role="status" aria-live="polite">
+          {state.message}
+        </p>
+      )}
+    </form>
+  );
+}
+```
+
+Render it from `app/page.tsx`:
+
+```tsx
+import { NewsletterSignupForm } from "./newsletter-signup-form";
+
+export default function HomePage() {
+  return (
+    <main>
+      <h1>Get new articles by email</h1>
+      <p>Occasional notes, tutorials, and product updates.</p>
+      <NewsletterSignupForm />
+    </main>
+  );
+}
+```
+
+Add your own styles to match the rest of your site.
+
+## 5. Run it and confirm signup
+
+Start your Next.js app, submit an email address you can access, then open the verification email and confirm the subscription. The new subscriber appears in Penna with **Pending** status until they confirm. Only confirmed subscribers receive newsletters.
+
+If the form shows an API error, check that the key pair belongs to the intended newsletter and includes **Add subscribers** permission. If the server says signup is not configured, confirm the variables are in `.env.local` and restart Next.js.
+
+## Where to go next
+
+- [Penna API: Create a Subscriber](/docs/integrations/create)
+- [Manage subscribers](/docs/guides/managing-subscribers)
+- [Send newsletters from your app](/docs/integrations/send-newsletter)
