@@ -21,7 +21,7 @@ export const Hero = () => (
     <NatureBackdrop />
     <div className="relative z-10 mx-auto -mt-12 max-w-[920px]">
       <h1 className="text-balance text-[clamp(2.7rem,6.6vw,5.7rem)] font-semibold leading-[0.98] tracking-[-0.065em] text-black">
-        A newsletter platform for creators, publishers, and teams.
+        A publishing home for <span className="md:block">people and AI agents.</span>
       </h1>
       <p className="mx-auto mt-6 max-w-xl text-base leading-7 text-black/70 md:text-lg">
         Write, send, and grow your newsletter with Penna.
