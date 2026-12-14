@@ -12,16 +12,16 @@ const navLinks = [
 
 export const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
-    const updateHeader = () => setIsScrolled(window.scrollY > 24);
-    updateHeader();
-    window.addEventListener("scroll", updateHeader, { passive: true });
-    return () => window.removeEventListener("scroll", updateHeader);
-  }, []);
+    if (!menuOpen) return;
 
-  const isSolid = isScrolled || menuOpen;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [menuOpen]);
 
   return (
     <nav
@@ -76,7 +76,7 @@ export const Header = () => {
       <div
         id="mobile-navigation"
         hidden={!menuOpen}
-        className="absolute inset-x-0 top-full bg-white px-5 pb-5 pt-3 shadow-sm md:hidden"
+        className="fixed inset-x-0 top-[72px] max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain bg-white px-5 pb-5 pt-3 shadow-sm md:hidden"
       >
         <div className="mx-auto flex max-w-6xl flex-col">
           {navLinks.map((link) => (
