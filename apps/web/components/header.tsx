@@ -26,9 +26,9 @@ export const Header = () => {
   return (
     <nav
       aria-label="Main navigation"
-      className={`fixed top-0 z-50 flex w-full items-center justify-center px-5 py-4 text-black transition-colors duration-200 md:px-10 backdrop-blur-md`}
+      className="fixed inset-x-0 top-0 z-50 flex w-auto items-center justify-center overflow-x-clip px-5 py-4 text-black backdrop-blur-md transition-colors duration-200 md:px-10"
     >
-      <div className="relative flex w-full max-w-6xl items-center justify-between">
+      <div className="relative flex min-w-0 w-full max-w-6xl items-center justify-between">
         <Link
           href="/"
           aria-label="Penna home"
