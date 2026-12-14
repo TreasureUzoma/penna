@@ -74,7 +74,7 @@ function FeatureIntro({
       <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">
         {title}
       </h3>
-      <p className="mt-3 text-sm leading-6 text-black/65 md:text-base md:leading-7">
+      <p className="mt-3 text-base leading-7 text-black/65">
         {children}
       </p>
     </div>
@@ -381,13 +381,11 @@ export function ProductShowcase() {
       className="bg-white px-5 py-24 text-black md:px-10 md:py-32"
     >
       <div className="mx-auto max-w-6xl">
-        <header className="grid gap-6 md:grid-cols-[1fr_0.55fr] md:items-end md:gap-12">
-          <div>
-            <h2 className="max-w-3xl text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.045em] md:text-6xl">
-              Write and manage newsletters in one place
-            </h2>
-          </div>
-          <p className="max-w-sm text-sm leading-6 text-black/60 md:justify-self-end md:text-base md:leading-7">
+        <header className="max-w-3xl">
+          <h2 className="text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.045em] md:text-6xl">
+            Write and manage newsletters in one place
+          </h2>
+          <p className="mt-4 max-w-2xl text-base leading-7 text-black/60 md:text-lg">
             Everything you need to write, publish, and grow your newsletter.
           </p>
         </header>

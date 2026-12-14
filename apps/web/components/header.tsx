@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import Logo from "@workspace/ui/components/logo";
 import { Menu, X } from "lucide-react";
@@ -12,16 +12,6 @@ const navLinks = [
 
 export const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [menuOpen]);
 
   return (
     <nav
@@ -73,38 +63,39 @@ export const Header = () => {
         </button>
       </div>
 
-      <div
-        id="mobile-navigation"
-        hidden={!menuOpen}
-        className="fixed inset-x-0 top-[72px] max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain bg-white px-5 pb-5 pt-3 shadow-sm md:hidden"
-      >
-        <div className="mx-auto flex max-w-6xl flex-col">
-          {navLinks.map((link) => (
+      {menuOpen && (
+        <div
+          id="mobile-navigation"
+          className="absolute inset-x-0 top-full bg-white px-5 pb-5 pt-3 shadow-sm md:hidden"
+        >
+          <div className="mx-auto flex max-w-6xl flex-col">
+            {navLinks.map((link) => (
+              <Link
+                key={link.title}
+                href={link.url}
+                onClick={() => setMenuOpen(false)}
+                className="py-3 text-base text-black/75"
+              >
+                {link.title}
+              </Link>
+            ))}
             <Link
-              key={link.title}
-              href={link.url}
+              href="/login"
               onClick={() => setMenuOpen(false)}
-              className="py-3 text-sm text-black/75"
+              className="py-3 text-base text-black/75"
             >
-              {link.title}
+              Log in
             </Link>
-          ))}
-          <Link
-            href="/login"
-            onClick={() => setMenuOpen(false)}
-            className="py-3 text-sm text-black/75"
-          >
-            Log in
-          </Link>
-          <Link
-            href="/login"
-            onClick={() => setMenuOpen(false)}
-            className="mt-4 inline-flex h-11 items-center justify-center rounded-md bg-black text-sm font-medium text-white"
-          >
-            Start free
-          </Link>
+            <Link
+              href="/login"
+              onClick={() => setMenuOpen(false)}
+              className="mt-4 inline-flex h-11 items-center justify-center rounded-md bg-black text-base font-medium text-white"
+            >
+              Start free
+            </Link>
+          </div>
         </div>
-      </div>
+      )}
     </nav>
   );
 };
