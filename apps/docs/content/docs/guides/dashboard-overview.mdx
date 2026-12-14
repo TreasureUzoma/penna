@@ -11,12 +11,7 @@ The Penna dashboard is your central hub for managing newsletters, subscribers, a
 
 ### Dashboard Home
 
-Your dashboard home provides a quick overview of:
-
-- **Total Subscribers** - Current subscriber count across all segments
-- **Newsletter Sends** - Total emails sent this month
-- **Open Rate** - Average open rate (requires email tracking enabled)
-- **Recent Activity** - Latest subscriber sign-ups and newsletter sends
+Your dashboard home summarizes subscriber growth, newsletters, and recent activity for the selected team. The metrics shown depend on your account and tracking configuration.
 
 ### Subscribers
 
@@ -25,8 +20,7 @@ The Subscribers section lets you:
 1. **View all subscribers** - See your complete subscriber list
 2. **Search & Filter** - Find specific subscribers by email or segment
 3. **Add manually** - Click "Add Subscriber" to manually add emails
-4. **Export data** - Download your subscriber list as CSV
-5. **Bulk actions** - Select multiple subscribers to add to segments or remove
+4. Use the available list actions to manage subscribers and their segments.
 
 > **Note:** Newsletters are only delivered to subscribers with a **Subscribed** status — meaning they completed the email verification step. Subscribers in **Pending** (verification not yet clicked), **Unsubscribed**, or **Bounced** status are automatically skipped when a newsletter is sent.
 
@@ -39,12 +33,11 @@ The Subscribers section lets you:
 
 #### Managing Individual Subscribers
 
-Click on any subscriber to:
+Open a subscriber to:
 
 - View subscription date
 - See which segments they belong to
 - Add or remove from segments
-- View newsletter engagement
 - Unsubscribe or delete
 
 ### Segments
@@ -52,41 +45,31 @@ Click on any subscriber to:
 Segments help you organize subscribers into groups:
 
 1. **Create a segment** - Click "New Segment"
-2. **Name your segment** - e.g., "Beta Users", "Pro Subscribers"
-3. **Add description** - Optional notes about the segment
-4. **Add subscribers** - Manually add or import
+2. **Name your segment**
+3. Add subscribers to it from subscriber management.
 
 Use segments to:
 
 - Send targeted newsletters
-- Organize subscribers by interest, plan, or behavior
-- Track growth of specific groups
+- Organize subscribers by interest, plan, source, or another label you maintain
 
 ### Compose & Send
 
 To send a newsletter via dashboard:
 
-1. Go to **Newsletters** → **Compose**
-2. **Subject line** - Write a compelling subject (avoid spam trigger words)
-3. **Content** - Write your newsletter content (supports basic markdown)
-4. **Preview** - Click preview to see how it will look
-5. **Select recipients**:
+1. Open the newsletter you want to send from and choose **Compose**.
+2. Write a subject and content. The editor supports Markdown.
+3. Choose recipients:
    - All subscribers
    - Specific segments
    - Individual emails
-6. **Send** - Click send (or schedule for later)
+4. Review the message and send it now or schedule it if scheduling is available.
 
 **Tip:** Preview your email on mobile and desktop before sending to ensure proper formatting.
 
 ### Analytics
 
-Track your newsletter performance:
-
-- Open rates
-- Click-through rates
-- Subscriber growth over time
-- Best performing newsletters
-- Engagement by segment
+Analytics show subscriber growth and newsletter activity. Opens and clicks are available when your plan and verified sending domain support tracking.
 
 ### Settings
 
@@ -102,11 +85,9 @@ Track your newsletter performance:
 - **Private Key** - Use for sending newsletters (keep secret!)
 - **Regenerate keys** - Rotate keys if compromised
 
-#### Domain Settings
+#### Sending Domains
 
-- Configure custom domains
-- Verify DNS records
-- Set up SPF, DKIM, DMARC for better deliverability
+Open the newsletter's **Domains** page to add a sending domain and verify the DKIM CNAME records shown there. SPF and DMARC are configured separately with your DNS provider.
 
 #### Billing
 
@@ -119,7 +100,7 @@ Track your newsletter performance:
 
 - Invite team members
 - Manage permissions
-- View team activity
+- Manage team members and roles
 
 ## Quick Actions
 
@@ -130,22 +111,13 @@ Most pages include quick actions in the top right:
 - **Export** - Download data as CSV
 - **Settings** - Quick access to settings
 
-## Keyboard Shortcuts
-
-Speed up your workflow with shortcuts:
-
-- `Cmd/Ctrl + K` - Quick search
-- `Cmd/Ctrl + N` - New subscriber
-- `Cmd/Ctrl + E` - Compose newsletter
-- `?` - Show all shortcuts
-
 ## Tips for Dashboard Efficiency
 
 1. **Use segments** - Organize subscribers from day one
 2. **Set up custom domain early** - Better deliverability and branding
-3. **Check analytics regularly** - Understand what content resonates
+3. **Check analytics regularly** - Review subscriber and send activity
 4. **Keep API keys secure** - Store private key in environment variables
-5. **Enable 2FA** - Secure your account in Security settings
+5. **Review team access** - Remove members who no longer need access
 
 ## Public Newsletters and Email Archives
 

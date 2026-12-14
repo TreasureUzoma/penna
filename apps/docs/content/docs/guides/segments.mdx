@@ -56,16 +56,16 @@ console.log("Segment ID:", data.id);
 
 **Good names:**
 
-- ✅ "Weekly Newsletter Subscribers"
-- ✅ "Product Launch Interest"
-- ✅ "Beta Testers"
-- ✅ "Enterprise Customers"
+- [x] "Weekly Newsletter Subscribers"
+- [x] "Product Launch Interest"
+- [x] "Beta Testers"
+- [x] "Enterprise Customers"
 
 **Avoid:**
 
-- ❌ "Segment 1", "Test", "Misc"
-- ❌ Vague names without clear purpose
-- ❌ Overlapping segment definitions
+- [ ] "Segment 1", "Test", "Misc"
+- [ ] Vague names without clear purpose
+- [ ] Overlapping segment definitions
 
 ## Adding Subscribers to Segments
 
@@ -291,14 +291,7 @@ Group subscribers by what they're interested in:
 
 ### By Engagement Level
 
-Segment by how users interact:
-
-- "Highly Engaged" (opened last 5 emails)
-- "Moderately Engaged" (opened 2-4 of last 5)
-- "Low Engagement" (opened 0-1 of last 5)
-- "New Subscribers" (joined in last 30 days)
-
-**Use case:** Tailor content and frequency based on engagement.
+Segments are manually maintained groups; Penna does not automatically add subscribers based on opens, clicks, or signup date. If you use analytics to identify an audience, add or remove those subscribers from a segment yourself before sending.
 
 ### By Product/Plan
 
@@ -356,14 +349,7 @@ Create a "New Subscribers" segment:
 
 ### Engagement Recovery
 
-Create segments based on last open date:
-
-- "Opened in last 7 days"
-- "Opened 8-30 days ago"
-- "Opened 31-90 days ago"
-- "Opened 90+ days ago"
-
-Send re-engagement campaigns to progressively less engaged segments.
+Use campaign analytics to identify subscribers who may need a re-engagement message, then maintain a segment manually. Penna does not currently create segments from last-open dates automatically.
 
 ### A/B Testing with Segments
 
@@ -384,7 +370,7 @@ For SaaS products:
 - "Feature X Users"
 - "Power Users"
 
-Trigger relevant emails based on product behavior.
+These are examples of labels to maintain manually or through your own integration; Penna does not trigger messages from product behavior.
 
 ### VIP/High-Value Segment
 
@@ -403,18 +389,18 @@ Give them exclusive content, early access, or special treatment.
 
 Don't over-segment initially:
 
-**Phase 1:** Just your main list  
-**Phase 2:** 2-3 basic segments (by interest or source)  
-**Phase 3:** Add engagement-based segments  
+**Phase 1:** Just your main list
+**Phase 2:** 2-3 basic segments (by interest or source)
+**Phase 3:** Add engagement-based segments
 **Phase 4:** Advanced lifecycle or behavior segments
 
 ### Keep Segments Meaningful
 
 Every segment should have a clear purpose:
 
-✅ "Users interested in React content" → Send React tutorials  
-✅ "Inactive 90+ days" → Re-engagement campaign  
-❌ "Random Group 1" → No clear purpose
+[x] "Users interested in React content" → Send React tutorials
+[x] "Inactive 90+ days" → Re-engagement campaign
+[ ] "Random Group 1" → No clear purpose
 
 ### Maintain Segments Regularly
 
@@ -431,7 +417,7 @@ Too many segments can:
 - Dilute your audience
 - Cause confusion
 
-**Good:** 5-10 well-defined segments  
+**Good:** 5-10 well-defined segments
 **Too many:** 50+ segments with overlap
 
 ### Document Your Segments
@@ -445,31 +431,31 @@ Keep notes on:
 
 ## Common Mistakes to Avoid
 
-### ❌ Mistake 1: Creating Too Many Segments Too Soon
+### [ ] Mistake 1: Creating Too Many Segments Too Soon
 
 Starting with 20+ segments before you understand your audience.
 
 **Fix:** Start with 2-3 segments, expand as needed.
 
-### ❌ Mistake 2: Overlapping Segments Without Strategy
+### [ ] Mistake 2: Overlapping Segments Without Strategy
 
 Having segments like "Active Users" and "Engaged Users" with unclear definitions.
 
 **Fix:** Clear, mutually exclusive definitions or intentional overlap.
 
-### ❌ Mistake 3: Never Removing Subscribers
+### [ ] Mistake 3: Never Removing Subscribers
 
 Leaving subscribers in outdated segments forever.
 
 **Fix:** Regular segment audits, automated rules for removal.
 
-### ❌ Mistake 4: Ignoring Segment Performance
+### [ ] Mistake 4: Ignoring Segment Performance
 
 Not tracking which segments perform best.
 
 **Fix:** Monitor engagement by segment, optimize accordingly.
 
-### ❌ Mistake 5: Sending Everything to Everyone
+### [ ] Mistake 5: Sending Everything to Everyone
 
 Creating segments but still sending all content to entire list.
 
