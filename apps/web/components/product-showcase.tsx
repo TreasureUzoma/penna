@@ -144,9 +144,6 @@ function EditorPreview() {
               <Eye size={13} aria-hidden="true" /> Preview
             </div>
             <div className="px-5 py-6 md:px-7">
-              <p className="text-[9px] uppercase tracking-[0.2em] text-black/40">
-                The Sunday Letter
-              </p>
               <h4 className="mt-3 font-serif text-xl leading-tight tracking-tight">
                 A note on attention
               </h4>
@@ -159,11 +156,6 @@ function EditorPreview() {
               </p>
             </div>
           </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/10 px-4 py-2.5 text-[10px] text-black/45">
-          <span>Recipients · All subscribers</span>
-          <span>Ready to publish</span>
         </div>
       </div>
       <figcaption className="mt-3 text-xs text-black/45">
