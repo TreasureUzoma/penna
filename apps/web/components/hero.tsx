@@ -6,7 +6,7 @@ export const Hero = () => {
       <div className="max-w-3xl space-y-8">
         <div className="space-y-4">
           <h1 className="text-5xl md:text-6xl font-bold text-foreground leading-tight">
-            A newsletter platform for creators, publishers, and teams.
+            A newsletter platform for creators and developers.
           </h1>
           <p className="text-lg text-muted-foreground leading-relaxed">
             Write and send newsletters, manage subscribers, and grow your
