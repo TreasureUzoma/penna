@@ -9,7 +9,7 @@ export default function MarketingLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="marketing-site min-h-screen bg-white text-black">
+    <div className="marketing-site min-h-screen overflow-x-clip bg-white text-black">
       <Header />
       {children}
       <Footer />

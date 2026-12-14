@@ -60,7 +60,7 @@ export async function ApiSection() {
         </div>
 
         <div className="mt-12 overflow-hidden border border-black/15 bg-white md:mt-16">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 px-4 py-3 md:px-6">
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-black/10 px-4 py-3 md:px-6">
             <p className="text-xs font-medium">Add a subscriber</p>
             <p className="font-mono text-[10px] text-black/50">
               External API · Public key
@@ -69,11 +69,11 @@ export async function ApiSection() {
 
           <div className="grid md:grid-cols-[1.15fr_0.85fr]">
             <section aria-label="API request example" className="min-w-0">
-              <div className="flex items-center justify-between border-b border-black/10 px-4 py-2.5 md:px-6">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-black/10 px-4 py-2.5 md:px-6">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-black/50">
                   Request
                 </p>
-                <p className="font-mono text-[10px] text-black/50">
+                <p className="min-w-0 break-all font-mono text-[10px] text-black/50">
                   POST /api/v1/external/newsletters/subscriber/new
                 </p>
               </div>

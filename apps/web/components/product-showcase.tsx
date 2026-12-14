@@ -295,7 +295,7 @@ function CampaignPreview() {
             Last 30 days <ChevronDown size={12} aria-hidden="true" />
           </span>
         </div>
-        <div className="overflow-x-auto">
+        <div className="w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-[590px] text-left text-[11px]">
             <caption className="sr-only">
               Illustrative campaign history with recipient counts, open rates,

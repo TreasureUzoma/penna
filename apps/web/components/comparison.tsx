@@ -73,7 +73,7 @@ export const Comparison = () => {
           </p>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-[600px] text-sm">
             <thead>
               <tr className="border-b border-black/15 text-xs uppercase tracking-[0.12em] text-black/45">
