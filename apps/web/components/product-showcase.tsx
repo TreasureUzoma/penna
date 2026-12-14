@@ -144,6 +144,9 @@ function EditorPreview() {
               <Eye size={13} aria-hidden="true" /> Preview
             </div>
             <div className="px-5 py-6 md:px-7">
+              <p className="text-[9px] uppercase tracking-[0.2em] text-black/40">
+                The Sunday Letter
+              </p>
               <h4 className="mt-3 font-serif text-xl leading-tight tracking-tight">
                 A note on attention
               </h4>
@@ -197,12 +200,38 @@ function SubscriberPreview() {
           </span>
         </div>
 
-        <div
-          className="w-full max-w-full overflow-x-auto overscroll-x-contain"
-          role="region"
-          aria-label="Subscriber list"
-          tabIndex={0}
-        >
+        <div className="md:hidden">
+          <ul className="divide-y divide-black/[0.07] px-4">
+            {subscribers.map((subscriber) => (
+              <li
+                key={subscriber.email}
+                className="flex min-w-0 items-center justify-between gap-3 py-3"
+              >
+                <div className="min-w-0">
+                  <p className="break-all text-[11px] font-medium">
+                    {subscriber.email}
+                  </p>
+                  <p className="mt-1 text-[10px] text-black/50">
+                    {subscriber.name} <span aria-hidden="true">·</span>{" "}
+                    {subscriber.source} <span aria-hidden="true">·</span>{" "}
+                    {subscriber.joined}
+                  </p>
+                </div>
+                <span
+                  className={`inline-flex shrink-0 items-center gap-1.5 text-[10px] ${subscriber.status === "pending" ? "text-amber-700" : "text-emerald-800"}`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-1.5 w-1.5 rounded-full ${subscriber.status === "pending" ? "bg-amber-500" : "bg-emerald-600"}`}
+                  />
+                  {subscriber.status}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="hidden min-w-0 overflow-x-auto md:block">
           <table className="w-full min-w-[650px] text-left text-[11px]">
             <caption className="sr-only">
               Illustrative subscriber rows with the real Penna fields: email,
@@ -295,7 +324,7 @@ function CampaignPreview() {
             Last 30 days <ChevronDown size={12} aria-hidden="true" />
           </span>
         </div>
-        <div className="w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
+        <div className="overflow-x-auto">
           <table className="w-full min-w-[590px] text-left text-[11px]">
             <caption className="sr-only">
               Illustrative campaign history with recipient counts, open rates,
@@ -386,7 +415,7 @@ export function ProductShowcase() {
                 segments.
               </FeatureIntro>
             </div>
-            <div className="min-w-0 lg:order-0">
+            <div className="lg:order-0">
               <SubscriberPreview />
             </div>
           </article>

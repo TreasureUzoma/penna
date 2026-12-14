@@ -22,7 +22,6 @@ export default function HomePage() {
       <ProductShowcase />
       <ApiSection />
       <Comparison />
-
       <Pricings />
       <Faq />
     </div>

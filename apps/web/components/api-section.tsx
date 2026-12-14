@@ -61,48 +61,15 @@ export async function ApiSection() {
 
         <div className="mt-12 overflow-hidden border border-black/15 bg-white md:mt-16">
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-black/10 px-4 py-3 md:px-6">
-            <p className="text-xs font-medium">Add a subscriber</p>
-            <p className="font-mono text-[10px] text-black/50">
-              External API · Public key
-            </p>
+            <p className="text-xs font-medium">javascript</p>
           </div>
 
           <div className="grid md:grid-cols-[1.15fr_0.85fr]">
             <section aria-label="API request example" className="min-w-0">
-              <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-black/10 px-4 py-2.5 md:px-6">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-black/50">
-                  Request
-                </p>
-                <p className="min-w-0 break-all font-mono text-[10px] text-black/50">
-                  POST /api/v1/external/newsletters/subscriber/new
-                </p>
-              </div>
               <div
                 className="overflow-x-auto px-4 py-4 text-[11px] leading-[1.8] md:px-6 md:py-5 md:text-xs [&>pre]:!bg-transparent [&>pre]:p-0"
                 dangerouslySetInnerHTML={{ __html: requestHtml }}
               />
-            </section>
-
-            <section
-              aria-label="Example API response"
-              className="min-w-0 border-t border-black/10 bg-[#fbfaf7] md:border-l md:border-t-0"
-            >
-              <div className="flex items-center justify-between border-b border-black/10 px-4 py-2.5 md:px-6">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-black/50">
-                  Example response
-                </p>
-                <p className="font-mono text-[10px] text-emerald-800">
-                  200 · verification pending
-                </p>
-              </div>
-              <div
-                className="overflow-x-auto px-4 py-4 text-[11px] leading-[1.8] md:px-6 md:py-5 md:text-xs [&>pre]:!bg-transparent [&>pre]:p-0"
-                dangerouslySetInnerHTML={{ __html: responseHtml }}
-              />
-              <p className="border-t border-black/10 px-4 py-3 text-[11px] leading-5 text-black/55 md:px-6">
-                New subscribers start as pending and confirm by email before
-                receiving newsletters.
-              </p>
             </section>
           </div>
         </div>
