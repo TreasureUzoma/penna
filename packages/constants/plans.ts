@@ -41,6 +41,7 @@ export const plans: Plan[] = [
     features: [
       "up to 100 subscribers",
       "basic analytics",
+      "API access",
       "email support",
       "up to 3 team members",
       "custom domain",
@@ -83,7 +84,6 @@ export const plans: Plan[] = [
       "priority support",
       "custom domain",
       "remove branding",
-      "API access",
       "team collaboration",
       "add members to newsletter",
       "newsletter transfer between teams",

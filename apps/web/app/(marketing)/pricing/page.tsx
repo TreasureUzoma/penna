@@ -17,7 +17,7 @@ export const metadata: Metadata = marketingPageMetadata({
 export default function PricingPage() {
   return (
     <main className="flex min-h-screen flex-col">
-      <div className="flex-1">
+      <div className="flex-1 mt-10">
         <Pricings />
       </div>
     </main>
