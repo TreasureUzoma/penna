@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/"],
       },
     ],
-    sitemap: "https://penna.dev/sitemap.xml",
+    sitemap: `${process.env.NEXT_PUBLIC_WEB_URL || "https://www.penna.dev"}/sitemap.xml`,
   };
 }
