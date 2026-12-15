@@ -414,6 +414,21 @@ newslettersRoute.post(
 // get newsletter subscribers
 newslettersRoute.get(
   "/:id/subscribers",
+  zValidator(
+    "query",
+    z.object({
+      page: z.string().optional(),
+      limit: z.string().optional(),
+      status: z
+        .enum(["subscribed", "pending", "unsubscribed", "bounced"])
+        .optional(),
+    }),
+    (result, c) => {
+      if (!result.success) {
+        return validationErrorResponse(c, result.error);
+      }
+    },
+  ),
   zValidator("param", z.object({ id: z.string().min(1) }), (result, c) => {
     if (!result.success) {
       return validationErrorResponse(c, result.error);
@@ -430,13 +445,14 @@ newslettersRoute.get(
     if (newsletterOrRes instanceof Response) return newsletterOrRes;
     const newsletter = newsletterOrRes;
 
-    const { page, limit } = c.req.query();
+    const { page, limit, status } = c.req.valid("query");
     const pageNumber = page ? parseInt(page) : 1;
     const limitNumber = limit ? parseInt(limit) : 10;
     const serviceData = await getSubscribers(
       newsletter.id,
       pageNumber,
       limitNumber,
+      status,
     );
     return c.json(serviceData, serviceData.success ? 200 : 500);
   },

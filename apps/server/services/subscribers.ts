@@ -16,14 +16,18 @@ export const getSubscribers = async (
   newsletterId: string,
   page = 1,
   limit = 10,
+  status?: "subscribed" | "pending" | "unsubscribed" | "bounced",
 ): Promise<ServiceResponse> => {
   try {
     const offset = (page - 1) * limit;
+    const conditions = [eq(subscribers.newsletterId, newsletterId)];
+    if (status) conditions.push(eq(subscribers.status, status));
+    const whereClause = and(...conditions);
 
     const dbQuery = db
       .select()
       .from(subscribers)
-      .where(eq(subscribers.newsletterId, newsletterId))
+      .where(whereClause)
       .orderBy(desc(subscribers.createdAt))
       .limit(limit)
       .offset(offset);
@@ -31,7 +35,7 @@ export const getSubscribers = async (
     const countQuery = db
       .select({ count: count() })
       .from(subscribers)
-      .where(eq(subscribers.newsletterId, newsletterId));
+      .where(whereClause);
 
     const paginatedData = await paginate(dbQuery, countQuery, page, limit);
 
