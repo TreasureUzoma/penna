@@ -31,13 +31,9 @@ import { CopyButton } from "@workspace/ui/components/copy-button";
 import { EntityAvatar } from "@workspace/ui/components/entity-avatar";
 import { cn } from "@workspace/ui/lib/utils";
 import { Loader2 } from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@workspace/ui/components/tooltip";
+import { InfoPopover } from "@/components/info-popover";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { InfoIcon, InternetIcon, LockIcon } from "@hugeicons/core-free-icons";
+import { InternetIcon, LockIcon } from "@hugeicons/core-free-icons";
 import { SettingsSkeleton } from "./components/settings-skeleton";
 
 const WEB_URL = process.env.NEXT_PUBLIC_WEB_URL || "http://localhost:3000";
@@ -142,18 +138,10 @@ export default function NewsletterSettingsPage() {
                 <FormItem>
                   <FormLabel className="flex items-center gap-1.5">
                     Slug
-                    <Tooltip>
-                      <TooltipTrigger type="button">
-                        <HugeiconsIcon
-                          icon={InfoIcon}
-                          className="w-3.5 h-3.5 text-muted-foreground"
-                        />
-                      </TooltipTrigger>
-                      <TooltipContent className="max-w-60">
-                        Changing the slug updates all URLs for this newsletter.
-                        You'll be redirected after saving.
-                      </TooltipContent>
-                    </Tooltip>
+                    <InfoPopover>
+                      Changing the slug updates all URLs for this newsletter.
+                      You'll be redirected after saving.
+                    </InfoPopover>
                   </FormLabel>
                   <FormControl>
                     <Input placeholder="my-newsletter" {...field} />
@@ -191,18 +179,10 @@ export default function NewsletterSettingsPage() {
                 <FormItem>
                   <FormLabel className="flex items-center gap-1.5">
                     Visibility
-                    <Tooltip>
-                      <TooltipTrigger type="button">
-                        <HugeiconsIcon
-                          icon={InfoIcon}
-                          className="w-3.5 h-3.5 text-muted-foreground"
-                        />
-                      </TooltipTrigger>
-                      <TooltipContent className="max-w-60">
-                        Only affects the public archive page — emails always
-                        send regardless.
-                      </TooltipContent>
-                    </Tooltip>
+                    <InfoPopover>
+                      Only affects the public archive page — emails always send
+                      regardless.
+                    </InfoPopover>
                   </FormLabel>
                   <div className="grid grid-cols-2 gap-3">
                     <div

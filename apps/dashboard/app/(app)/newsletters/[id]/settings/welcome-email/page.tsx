@@ -15,13 +15,7 @@ import {
 } from "@workspace/ui/components/card";
 import { cn } from "@workspace/ui/lib/utils";
 import { Loader2 } from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@workspace/ui/components/tooltip";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { InfoIcon } from "@hugeicons/core-free-icons";
+import { InfoPopover } from "@/components/info-popover";
 import { SettingsSkeleton } from "../components/settings-skeleton";
 
 export default function WelcomeEmailSettingsPage() {
@@ -56,18 +50,10 @@ export default function WelcomeEmailSettingsPage() {
       <CardHeader>
         <CardTitle className="flex items-center gap-1.5">
           Welcome Email
-          <Tooltip>
-            <TooltipTrigger type="button">
-              <HugeiconsIcon
-                icon={InfoIcon}
-                className="w-3.5 h-3.5 text-muted-foreground"
-              />
-            </TooltipTrigger>
-            <TooltipContent className="max-w-60">
+          <InfoPopover>
               Sent automatically after a subscriber confirms their subscription.
               Uses their first name when available.
-            </TooltipContent>
-          </Tooltip>
+          </InfoPopover>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">

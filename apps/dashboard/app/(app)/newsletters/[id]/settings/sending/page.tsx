@@ -7,9 +7,7 @@ import { Input } from "@workspace/ui/components/input";
 import { Button } from "@workspace/ui/components/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Loader2 } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { InfoIcon } from "@hugeicons/core-free-icons";
+import { InfoPopover } from "@/components/info-popover";
 import { SettingsSkeleton } from "../components/settings-skeleton";
 
 export default function SendingSettingsPage() {
@@ -41,14 +39,9 @@ export default function SendingSettingsPage() {
       <CardHeader>
         <CardTitle className="flex items-center gap-1.5">
           Sending
-          <Tooltip>
-            <TooltipTrigger type="button">
-              <HugeiconsIcon icon={InfoIcon} className="w-3.5 h-3.5 text-muted-foreground" />
-            </TooltipTrigger>
-            <TooltipContent className="max-w-60">
+          <InfoPopover>
               Sending addresses like {newsletter.slug}@newsletter.penna.dev don't receive replies. Set an address here so subscriber replies reach you.
-            </TooltipContent>
-          </Tooltip>
+          </InfoPopover>
         </CardTitle>
       </CardHeader>
       <CardContent>
