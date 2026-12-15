@@ -19,7 +19,7 @@ export function Pricings() {
         price: plan.price,
         priceCurrency: "USD",
         availability: "https://schema.org/InStock",
-        url: "https://penna.dev/#pricing",
+        url: "https://penna.dev/pricing",
         ...(plan.subscribers
           ? {
               eligibleQuantity: {
@@ -73,7 +73,9 @@ export function Pricings() {
                 </div>
                 <p className="shrink-0 text-lg font-medium text-black">
                   {sentenceCase(plan.priceLabel)}
-                  {plan.price !== null && plan.price > 0 ? "/month" : ""}
+                  {plan.price !== null && plan.price > 0
+                    ? "/seat/month"
+                    : ""}
                 </p>
               </div>
 

@@ -10,7 +10,7 @@ const navigation = [
     title: "Product",
     links: [
       { label: "Penna overview", href: "/" },
-      { label: "Pricing", href: "/#pricing" },
+      { label: "Pricing", href: "/pricing" },
     ],
   },
   {
@@ -75,7 +75,7 @@ export const Footer = () => (
               Start publishing with Penna
               <ArrowUpRight className={styles.arrow} aria-hidden="true" />
             </Link>
-            <Link href="/#pricing" className={styles.textLink}>
+            <Link href="/pricing" className={styles.textLink}>
               Explore plans
             </Link>
           </div>

@@ -7,7 +7,7 @@ import { Menu, X } from "lucide-react";
 
 const navLinks = [
   { title: "Docs", url: "/docs" },
-  { title: "Pricing", url: "/#pricing" },
+  { title: "Pricing", url: "/pricing" },
 ];
 
 export const Header = () => {

@@ -29,7 +29,11 @@ The dashboard and checkout display the applicable price, billing period, and eff
 
 ## Subscriber and send limits
 
-Subscriber allowances are based on the plan table above. The daily send allowance applies to external API newsletter sends; it is not a cap on the number of individual email recipients. Check the dashboard or API response for the current limit and usage for your account.
+Subscriber allowances are per newsletter and count only contacts whose status is `subscribed` — people who can receive that newsletter. Penna does not add a separate charge for each contact; the plan price and included allowance are shown in the plan table above. Pending contacts have not completed confirmation; bounced contacts have been suppressed after a permanent delivery failure; unsubscribed contacts opted out. Those three statuses do not count toward the plan's subscriber allowance. A permanent bounce is recorded when the SES bounce notification integration is configured and receives the event. Complaints are marked unsubscribed and suppressed from future sends.
+
+The count is per newsletter and is used for the included subscriber allowance and signup limit. When the allowance is reached, Penna blocks new subscriber additions until the count drops or the team upgrades. Existing subscribers can continue receiving newsletters. Penna sends warnings as the subscribed audience approaches its allowance.
+
+The daily send allowance applies to external API newsletter broadcast requests; it is not a cap on the number of individual email recipients. Check the dashboard or API response for the current limit and usage for your account.
 
 ## Team seats
 
