@@ -1,0 +1,35 @@
+# Penna
+
+> Penna is an open-source, API-first newsletter publishing platform for developers and creators. Write and publish newsletters, manage subscribers and segments, review analytics, and send from a custom domain.
+
+Penna provides a web dashboard, public newsletter and post pages, a REST API, and an MCP integration. It can also be self-hosted.
+
+## Product
+
+- [Home](https://penna.dev/): Product overview, features, API, and FAQs.
+- [Pricing](https://penna.dev/pricing): Plans and pricing information.
+- [About](https://penna.dev/about): Product background and open-source information.
+
+## Documentation
+
+- [Documentation home](https://penna.dev/docs): Guides, API references, integrations, and examples.
+- [Getting started](https://penna.dev/docs/getting-started): Set up and start using Penna.
+- [Dashboard overview](https://penna.dev/docs/guides/dashboard-overview): Navigate the dashboard.
+- [Managing subscribers](https://penna.dev/docs/guides/managing-subscribers): Add and manage newsletter subscribers.
+- [Segments](https://penna.dev/docs/guides/segments): Organize subscribers into segments.
+- [Compose and send](https://penna.dev/docs/guides/compose-send): Write and send a newsletter.
+- [Analytics](https://penna.dev/docs/guides/analytics): Understand newsletter performance.
+- [API integrations](https://penna.dev/docs/integrations/create): Create subscribers through the API.
+- [MCP integration](https://penna.dev/docs/integrations/mcp): Connect AI tools to Penna.
+- [Next.js signup example](https://penna.dev/docs/examples/nextjs-newsletter-signup): Add a newsletter signup form to a Next.js app.
+
+## Policies and contact
+
+- [Privacy policy](https://penna.dev/privacy)
+- [Terms of service](https://penna.dev/terms)
+- [Refund policy](https://penna.dev/refund)
+- [Contact](https://penna.dev/contact)
+
+## Public newsletters
+
+Each publication has its own public page at `https://penna.dev/{newsletter-slug}`. Individual posts are available at `https://penna.dev/{newsletter-slug}/{post-id}`. These pages are created by publication owners and their content can change over time.
