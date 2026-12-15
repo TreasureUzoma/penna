@@ -187,8 +187,8 @@ export default function NewsletterSubscribersPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="min-w-0 space-y-6">
+      <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
         <p className="text-muted-foreground">
           Manage your newsletter subscribers.
         </p>
@@ -413,15 +413,15 @@ another@example.com,Jane Smith`}
         </Dialog>
       </div>
 
-      <Card>
+      <Card className="min-w-0 overflow-hidden">
         <CardHeader>
           <CardTitle>All Subscribers</CardTitle>
           <CardDescription>
             A list of all users subscribed to your newsletter.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="flex gap-1 mb-4 border-b">
+        <CardContent className="min-w-0">
+          <div className="mb-4 -mx-1 flex gap-1 overflow-x-auto border-b px-1">
             {(
               [
                 { label: "All", value: undefined },
@@ -449,8 +449,8 @@ another@example.com,Jane Smith`}
             ))}
           </div>
           {subscribers && subscribers.length > 0 ? (
-            <div className="space-y-4">
-              <Table>
+            <div className="min-w-0 space-y-4">
+              <Table className="min-w-[760px]">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Email</TableHead>
@@ -533,7 +533,7 @@ another@example.com,Jane Smith`}
               </Table>
 
               {/* Pagination Controls */}
-              <div className="flex items-center justify-end space-x-2 py-4">
+              <div className="flex flex-wrap items-center justify-end gap-2 py-4">
                 <div className="text-sm text-muted-foreground flex-1">
                   Page {meta?.page ?? 1} of {meta?.totalPages ?? 1}
                 </div>

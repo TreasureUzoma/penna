@@ -76,10 +76,10 @@ export function ActivityFeed({ activities }: ActivityFeedProps) {
                       email={activity.email}
                     />
                   ) : (
-                    <div className="p-2 rounded-full bg-neutral-100">
+                    <div className="p-2 rounded-full bg-neutral-100 dark:bg-neutral-800">
                       <HugeiconsIcon
                         icon={getIcon(activity.type)}
-                        className="h-4 w-4 text-background"
+                        className="h-4 w-4 text-neutral-600 dark:text-neutral-400"
                       />
                     </div>
                   )}
