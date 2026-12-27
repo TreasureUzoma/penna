@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { PublicPost, PublicNewsletter } from "@/lib/public-newsletters";
 import { SubscribeForm } from "./subscribe-form";
 import styles from "./post-content.module.css";
+import { NewsletterAvatar } from "./newsletter-avatar";
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString(undefined, {
@@ -22,20 +23,10 @@ export function NewsletterView({
   return (
     <main className="max-w-2xl mx-auto px-4 md:px-5 pt-14 md:pt-20 pb-20">
       <header className="text-center">
-        {newsletter.avatarUrl ? (
-          <img
-            src={newsletter.avatarUrl}
-            alt=""
-            className="mx-auto mb-6 h-20 w-20 rounded-md border border-border object-cover"
-          />
-        ) : (
-          <div
-            aria-hidden="true"
-            className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-md border border-border bg-primary/5 text-2xl font-semibold text-primary"
-          >
-            {newsletter.name.trim().charAt(0).toUpperCase()}
-          </div>
-        )}
+        <NewsletterAvatar
+          name={newsletter.name}
+          avatarUrl={newsletter.avatarUrl}
+        />
         <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
           {newsletter.name}
         </h1>
