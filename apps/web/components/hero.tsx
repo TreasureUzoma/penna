@@ -1,8 +1,5 @@
 import { ArrowRight } from "lucide-react";
 
-const forestImage =
-  "https://images.unsplash.com/photo-1729013315108-1ee4f528f84e?auto=format&fit=crop&fm=jpg&q=80&w=2200";
-
 function NatureBackdrop() {
   return (
     <div
@@ -11,7 +8,7 @@ function NatureBackdrop() {
     >
       <div
         className="penna-forest absolute -inset-[3%] bg-cover bg-center grayscale"
-        style={{ backgroundImage: `url("${forestImage}")` }}
+        style={{ backgroundImage: `url("/images/hero.png")` }}
       />
       <div className="absolute inset-0 bg-gradient-to-b from-white/55 via-white/45 to-white" />
       <style>{`@keyframes penna-forest-pan { from { transform: scale(1.02) translateX(-.35%); } to { transform: scale(1.06) translateX(.35%); } } .penna-forest { animation: penna-forest-pan 42s ease-in-out infinite alternate; } @media (prefers-reduced-motion: reduce) { .penna-forest { animation: none; } }`}</style>
